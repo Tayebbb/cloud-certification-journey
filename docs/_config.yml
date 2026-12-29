@@ -1,0 +1,26 @@
+title: Cloud Certification Journey
+description: Public certification learning journal for Terraform Associate (004) and Google Cloud Associate Cloud Engineer.
+baseurl: "/cloud-certification-journey"
+url: "https://tayebbb.github.io"
+markdown: kramdown
+highlighter: rouge
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: "default"
+  - scope:
+      path: "daily"
+    values:
+      layout: "lesson"
+  - scope:
+      path: "articles"
+    values:
+      layout: "lesson"
+  - scope:
+      path: "weekly"
+    values:
+      layout: "lesson"

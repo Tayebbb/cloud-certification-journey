@@ -1,0 +1,17 @@
+---
+layout: default
+---
+<article class="lesson">
+  <header class="lesson-header">
+    <h1>{{ page.title }}</h1>
+    <div class="meta-bar">
+      {% if page.date %}<span class="badge badge-date">{{ page.date }}</span>{% endif %}
+      {% if page.certification %}<span class="badge badge-track">{{ page.certification }}</span>{% endif %}
+      {% if page.day_status %}<span class="badge badge-done">{{ page.day_status }}</span>{% endif %}
+    </div>
+  </header>
+
+  <div class="lesson-body">
+    {{ content }}
+  </div>
+</article>
