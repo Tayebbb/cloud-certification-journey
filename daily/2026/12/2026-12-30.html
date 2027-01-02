@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Boundaries: Google Cloud Resource Hierarchy & gcloud CLI Configurations · Cloud Certification Journey</title>
+  <meta name="description" content="Public certification learning journal for Terraform Associate (004) and Google Cloud Associate Cloud Engineer.">
+  <link rel="stylesheet" href="/cloud-certification-journey/assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="site-title" href="/cloud-certification-journey/">Cloud Certification Journey</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/cloud-certification-journey/roadmap.html">Roadmap</a>
+        <a href="/cloud-certification-journey/daily/">Daily</a>
+        <a href="/cloud-certification-journey/articles/">Articles</a>
+        <a href="/cloud-certification-journey/weekly/">Weekly</a>
+        <a href="/cloud-certification-journey/progress.html">Progress</a>
+        <a href="/cloud-certification-journey/about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <article class="lesson">
+  <header class="lesson-header">
+    <h1>Project Boundaries: Google Cloud Resource Hierarchy & gcloud CLI Configurations</h1>
+    <div class="meta-bar">
+      <span class="badge badge-date">2026-12-30</span>
+      <span class="badge badge-track">Associate Cloud Engineer</span>
+      <span class="badge badge-done">Done</span>
+    </div>
+  </header>
+
+  <div class="lesson-body">
+    <h2 id="1-what-i-studied-today">1. What I Studied Today</h2>
+
+<p>Today I worked through Google Cloud’s resource hierarchy and how to keep different projects separate when using the command line.</p>
+
+<ul>
+  <li><strong>My track:</strong> Google Cloud Associate Cloud Engineer — <strong>Domain 1 (Setting up a cloud solution environment)</strong></li>
+  <li><strong>Topic:</strong> Project boundaries</li>
+  <li><strong>Subtopics:</strong>
+    <ul>
+      <li>Draw organization, folders, and two projects</li>
+      <li>Inspect <code class="language-plaintext highlighter-rouge">gcloud</code> configurations and select a disposable context</li>
+    </ul>
+  </li>
+  <li><strong>Question I reviewed without notes:</strong> <strong>Where does inherited access persist?</strong></li>
+</ul>
+
+<hr />
+
+<h2 id="2-what-clicked-for-me">2. What Clicked for Me</h2>
+
+<h3 id="the-google-cloud-resource-hierarchy">The Google Cloud Resource Hierarchy</h3>
+
+<p>Every Google Cloud resource (except the root Organization node) has <strong>exactly one parent</strong>:</p>
+
+<ol>
+  <li><strong>Organization (Root):</strong> Tied to a Google Workspace or Cloud Identity domain. Centralizes ownership so projects belong to the organization rather than an individual employee.</li>
+  <li><strong>Folders (Optional, nestable):</strong> Group projects by department, team, or environment (<code class="language-plaintext highlighter-rouge">prod</code>, <code class="language-plaintext highlighter-rouge">non-prod</code>, <code class="language-plaintext highlighter-rouge">sandbox</code>). Provide an attachment point for shared IAM policies and Organization Policies.</li>
+  <li><strong>Projects (Required trust &amp; billing boundary):</strong> Every billable service resource (Compute Engine VM, Cloud Storage bucket, Cloud Run service) lives inside a project. Projects isolate APIs, quotas, billing attribution, and IAM boundaries.</li>
+  <li><strong>Resources:</strong> Individual service instances inside a project.</li>
+</ol>
+
+<h3 id="iam-inheritance-vs-policy-persistence">IAM Inheritance vs. Policy Persistence</h3>
+
+<p>What clicked for me today is that access in Google Cloud flows from parent to child.</p>
+
+<p>IAM <strong>allow policies</strong> are <strong>hierarchical and additive (union)</strong> from parent to child:</p>
+
+<ul>
+  <li>A role granted at the <strong>Organization</strong> applies to every folder, project, and resource beneath it.</li>
+  <li>A role granted on a <strong>Folder</strong> applies to every child folder and project inside that folder.</li>
+  <li><strong>Crucial rule:</strong> A child node <strong>cannot revoke</strong> an IAM allow permission inherited from a parent node. If a principal holds <code class="language-plaintext highlighter-rouge">roles/viewer</code> on Folder <code class="language-plaintext highlighter-rouge">non-prod</code>, I can’t remove their viewer access inside Project <code class="language-plaintext highlighter-rouge">sandbox-a</code> alone — I would need to remove or narrow the binding at the parent level (or use IAM Deny policies where applicable).</li>
+</ul>
+
+<pre><code class="language-mermaid">flowchart TD
+    Org["Organization (example.edu / company.com)&lt;br/&gt;Org Admin + Org Policies"]
+    F1["Folder: non-prod&lt;br/&gt;IAM: roles/viewer for Dev Group"]
+    F2["Folder: prod&lt;br/&gt;Strict Org Policy + Prod IAM"]
+    P1["Project: sandbox-disposable&lt;br/&gt;Inherits Dev Group Viewer"]
+    P2["Project: app-staging&lt;br/&gt;Inherits Dev Group Viewer"]
+    P3["Project: app-prod&lt;br/&gt;Isolated from Dev Group"]
+    R1["Resources: Buckets, VMs, Cloud Run"]
+
+    Org --&gt; F1
+    Org --&gt; F2
+    F1 --&gt; P1
+    F1 --&gt; P2
+    F2 --&gt; P3
+    P1 --&gt; R1
+</code></pre>
+
+<h3 id="isolating-cli-context-with-gcloud-config-configurations">Isolating CLI Context with <code class="language-plaintext highlighter-rouge">gcloud config configurations</code></h3>
+
+<p>A <code class="language-plaintext highlighter-rouge">gcloud</code> <strong>configuration</strong> is a named set of key-value properties (account, project ID, default compute region/zone, verbosity) stored in my local config directory (typically <code class="language-plaintext highlighter-rouge">~/.config/gcloud</code>, overridable via <code class="language-plaintext highlighter-rouge">CLOUDSDK_CONFIG</code>).</p>
+
+<p>Only <strong>one</strong> configuration is active globally at a time, so I could accidentally run commands against the wrong project if I rely solely on <code class="language-plaintext highlighter-rouge">default</code>. I learned that dedicated named configurations (e.g., <code class="language-plaintext highlighter-rouge">sandbox</code> vs <code class="language-plaintext highlighter-rouge">staging</code>) plus per-command <code class="language-plaintext highlighter-rouge">--configuration</code> or per-shell <code class="language-plaintext highlighter-rouge">CLOUDSDK_ACTIVE_CONFIG_NAME</code> help limit the effect of a mistake.</p>
+
+<hr />
+
+<h2 id="3-commands-i-went-through-today">3. Commands I Went Through Today</h2>
+
+<p>I went through these commands from the official <a href="https://cloud.google.com/sdk/docs/configurations">Managing gcloud CLI configurations</a> documentation:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Inspect where gcloud stores configurations</span>
+gcloud info <span class="nt">--format</span><span class="o">=</span><span class="s1">'value(config.paths.global_config_dir)'</span>
+
+<span class="c"># List all existing configurations and see which one is currently active</span>
+gcloud config configurations list
+
+<span class="c"># Create a dedicated disposable sandbox configuration (does NOT auto-activate)</span>
+gcloud config configurations create cert-sandbox
+
+<span class="c"># Activate the new configuration</span>
+gcloud config configurations activate cert-sandbox
+
+<span class="c"># Set properties on the active configuration (synthetic placeholder values)</span>
+gcloud config <span class="nb">set </span>account learner@example.com
+gcloud config <span class="nb">set </span>project sandbox-demo-000000
+gcloud config <span class="nb">set </span>compute/region asia-south1
+gcloud config <span class="nb">set </span>compute/zone asia-south1-a
+
+<span class="c"># Inspect all properties in the active configuration</span>
+gcloud config list
+
+<span class="c"># Override configuration for a single command without switching global state</span>
+gcloud auth list <span class="nt">--configuration</span><span class="o">=</span>cert-sandbox
+
+<span class="c"># Or scope a configuration to the current terminal session only</span>
+<span class="nb">export </span><span class="nv">CLOUDSDK_ACTIVE_CONFIG_NAME</span><span class="o">=</span>cert-sandbox
+gcloud config list
+</code></pre></div></div>
+
+<h3 id="expected-output">Expected Output</h3>
+
+<p>For these placeholder values, the command should list each named configuration, whether it is active, and its account, project, and default location:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ gcloud config configurations list
+NAME          IS_ACTIVE  ACCOUNT              PROJECT              COMPUTE_DEFAULT_ZONE  COMPUTE_DEFAULT_REGION
+cert-sandbox  True       learner@example.com  sandbox-demo-000000  asia-south1-a         asia-south1
+default       False      learner@example.com  (unset)              (unset)               (unset)
+</code></pre></div></div>
+
+<hr />
+
+<h2 id="4-common-mistakes-to-watch-for">4. Common Mistakes to Watch For</h2>
+
+<p>These are the pitfalls I noted while going through today’s topic.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Mistake</th>
+      <th>What Goes Wrong</th>
+      <th>What I should do</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Forgetting to activate after <code class="language-plaintext highlighter-rouge">create</code></strong></td>
+      <td><code class="language-plaintext highlighter-rouge">gcloud config configurations create name</code> creates the profile, but subsequent <code class="language-plaintext highlighter-rouge">gcloud config set</code> commands silently modify the previously active configuration if I forget to activate or switch.</td>
+      <td>Verify with <code class="language-plaintext highlighter-rouge">gcloud config configurations list</code> (<code class="language-plaintext highlighter-rouge">IS_ACTIVE = True</code>) before running any <code class="language-plaintext highlighter-rouge">set</code> or resource command.</td>
+    </tr>
+    <tr>
+      <td><strong>Granting IAM roles at Folder/Org “for convenience”</strong></td>
+      <td>Inherited permissions cascade into every new project under that folder and cannot be stripped at the project level.</td>
+      <td>Grant operational roles at the <strong>project</strong> or <strong>resource</strong> level; reserve Organization/Folder bindings for governance and shared platform administration.</td>
+    </tr>
+    <tr>
+      <td><strong>Confusing Project Name, Project ID, and Project Number</strong></td>
+      <td>Scripts fail when given the mutable display <strong>Project Name</strong> instead of the globally unique <strong>Project ID</strong> (required by <code class="language-plaintext highlighter-rouge">gcloud config set project</code>).</td>
+      <td>Always pass the immutable <strong>Project ID</strong> (e.g., <code class="language-plaintext highlighter-rouge">sandbox-demo-000000</code>) in CLI commands and Terraform variables.</td>
+    </tr>
+    <tr>
+      <td><strong>Assuming <code class="language-plaintext highlighter-rouge">gcloud</code> config = Application Default Credentials (ADC)</strong></td>
+      <td>Local Python/Terraform SDK calls fail or hit the wrong project even after <code class="language-plaintext highlighter-rouge">gcloud config set project</code>.</td>
+      <td>Remember that <code class="language-plaintext highlighter-rouge">gcloud</code> CLI properties govern <code class="language-plaintext highlighter-rouge">gcloud</code> commands; client libraries and Terraform use ADC (<code class="language-plaintext highlighter-rouge">gcloud auth application-default login</code>) and explicit provider/project configuration.</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr />
+
+<h2 id="5-exercise-i-did-today-project-hierarchy-and-cli-configurations">5. Exercise I Did Today: Project Hierarchy and CLI Configurations</h2>
+
+<ol>
+  <li>I drew an Organization with two Folders (non-prod and prod) and two Projects under non-prod. I marked where an IAM binding is attached and traced every node that inherits it.</li>
+  <li>I went through the steps for creating a separate test configuration named cert-sandbox with placeholder properties, activating it, listing configurations, and overriding the active configuration for a single command.</li>
+  <li><strong>Cleanup:</strong> I also reviewed how to switch back to default and remove an unused test configuration. I didn’t need to create any cloud resources for this exercise.</li>
+</ol>
+
+<hr />
+
+<h2 id="6-questions-im-quizzing-myself-on">6. Questions I’m Quizzing Myself On</h2>
+
+<ol>
+  <li><strong>Question (Closed-book check):</strong> <em>Where does inherited IAM allow access persist in Google Cloud?</em>
+    <ul>
+      <li><strong>My answer:</strong> An IAM allow binding persists at the node where it is attached and <strong>every descendant node beneath it</strong> (Organization → Folders → Projects → Resources). Child resources cannot remove permissions inherited from an ancestor’s allow policy.</li>
+    </ul>
+  </li>
+  <li><strong>Question:</strong> <em>Suppose I need to run one <code class="language-plaintext highlighter-rouge">gcloud</code> command against a different project without changing my active global configuration for other terminals. What are the two cleanest ways?</em>
+    <ul>
+      <li><strong>My answer:</strong> Either pass <code class="language-plaintext highlighter-rouge">--configuration=&lt;CONFIG_NAME&gt;</code> (or <code class="language-plaintext highlighter-rouge">--project=&lt;PROJECT_ID&gt;</code>) on that single command, or set <code class="language-plaintext highlighter-rouge">CLOUDSDK_ACTIVE_CONFIG_NAME=&lt;CONFIG_NAME&gt;</code> in that specific shell session.</li>
+    </ul>
+  </li>
+</ol>
+
+<hr />
+
+<h2 id="7-references-i-used-accessed-2026-12-29">7. References I Used (Accessed 2026-12-29)</h2>
+
+<ul>
+  <li>Google Cloud Documentation — <a href="https://cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy">About resource hierarchy</a></li>
+  <li>Google Cloud Documentation — <a href="https://cloud.google.com/sdk/docs/configurations">Managing gcloud CLI configurations</a></li>
+</ul>
+
+<h2 id="8-next-objective">8. Next Objective</h2>
+
+<p><strong>2026-12-31 — Billing exposure (G1) + My First Three-Day Article:</strong> Tomorrow’s topics are Cloud Billing accounts, exports, quotas, and 50/90/100% budget alerts, including why cloud spend can still exceed a budget alert.</p>
+
+  </div>
+</article>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>
+        <strong>Cloud Certification Journey</strong> · Mohammed Tayeb (Asia/Dhaka) ·
+        <a href="/cloud-certification-journey/about.html">About this journal</a> ·
+        <a href="/cloud-certification-journey/progress.html">My Progress</a>.
+      </p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      document.querySelectorAll("pre > code.language-mermaid").forEach(function (codeEl) {
+        var pre = codeEl.parentElement;
+        var div = document.createElement("div");
+        div.className = "mermaid";
+        div.textContent = codeEl.textContent;
+        pre.replaceWith(div);
+      });
+      if (window.mermaid) {
+        mermaid.initialize({ startOnLoad: true, theme: "neutral" });
+      }
+    });
+  </script>
+</body>
+</html>

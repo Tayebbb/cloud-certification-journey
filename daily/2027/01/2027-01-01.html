@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ACE Preparation Course: Building a Study Guide and Auditing It Against the Exam Guide · Cloud Certification Journey</title>
+  <meta name="description" content="Public certification learning journal for Terraform Associate (004) and Google Cloud Associate Cloud Engineer.">
+  <link rel="stylesheet" href="/cloud-certification-journey/assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="site-title" href="/cloud-certification-journey/">Cloud Certification Journey</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/cloud-certification-journey/roadmap.html">Roadmap</a>
+        <a href="/cloud-certification-journey/daily/">Daily</a>
+        <a href="/cloud-certification-journey/articles/">Articles</a>
+        <a href="/cloud-certification-journey/weekly/">Weekly</a>
+        <a href="/cloud-certification-journey/progress.html">Progress</a>
+        <a href="/cloud-certification-journey/about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <article class="lesson">
+  <header class="lesson-header">
+    <h1>ACE Preparation Course: Building a Study Guide and Auditing It Against the Exam Guide</h1>
+    <div class="meta-bar">
+      <span class="badge badge-date">2027-01-01</span>
+      <span class="badge badge-track">Associate Cloud Engineer</span>
+      <span class="badge badge-done">Done</span>
+    </div>
+  </header>
+
+  <div class="lesson-body">
+    <h2 id="1-what-i-studied-today">1. What I Studied Today</h2>
+
+<p>Today I worked through the Google Skills course <strong>Build a Certification Study Guide: ACE Exam Prep</strong> (course 77) and then did the part that matters most: I audited my study notes line by line against the <strong>current</strong> Associate Cloud Engineer exam guide PDF and flagged what was missing.</p>
+
+<ul>
+  <li><strong>My track:</strong> Google Cloud Associate Cloud Engineer — <strong>Domain 1 (Setting up a cloud solution environment)</strong></li>
+  <li><strong>Topic:</strong> ACE preparation course</li>
+  <li><strong>Subtopics:</strong>
+    <ul>
+      <li>Go through the course 77 activities (learning objectives, certification overview, sources, prompting, study modes, recap, quiz)</li>
+      <li>Compare my notebook-built notes to the current exam guide PDF and flag omissions</li>
+    </ul>
+  </li>
+  <li><strong>Question I reviewed without notes:</strong> <strong>Which two objectives are missing?</strong></li>
+</ul>
+
+<hr />
+
+<h2 id="2-what-clicked-for-me">2. What Clicked for Me</h2>
+
+<h3 id="the-course-is-about-method-not-content">The Course Is About Method, Not Content</h3>
+
+<p>Course 77 is short. It doesn’t teach Google Cloud services; it teaches a way to study: load trusted sources into a Gemini notebook, prompt it for a study guide, and then use study modes (summaries, question practice, flashcard-style review) to rehearse. The lesson sequence is: learning objectives → about the certification → sources → prompting → study modes → recap → quiz.</p>
+
+<p>What clicked for me is that a notebook-built study guide can only be as good as the sources it was given. If the sources are an older exam guide, a blog post, or my own half-finished notes, the guide will confidently reflect <em>that</em> version of the exam. So the real skill is <strong>source hygiene plus an audit step</strong>.</p>
+
+<h3 id="the-exam-shape-im-preparing-for">The Exam Shape I’m Preparing For</h3>
+
+<p>From the official certification page (checked today):</p>
+
+<ul>
+  <li><strong>Length:</strong> 2 hours</li>
+  <li><strong>Format:</strong> 50–60 multiple choice and multiple select questions</li>
+  <li><strong>Validity:</strong> 3 years</li>
+  <li><strong>Recommended experience:</strong> 6+ months hands-on with Google Cloud</li>
+</ul>
+
+<p>And from the current exam guide, the four sections and their approximate weights:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Section</th>
+      <th>Weight</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1. Setting up a cloud solution environment</td>
+      <td>~20%</td>
+    </tr>
+    <tr>
+      <td>2. Planning and implementing a cloud solution</td>
+      <td>~30%</td>
+    </tr>
+    <tr>
+      <td>3. Ensuring the successful operation of a cloud solution</td>
+      <td>~30%</td>
+    </tr>
+    <tr>
+      <td>4. Configuring access and security</td>
+      <td>~20%</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="source--notes--audit-loop">Source → Notes → Audit Loop</h3>
+
+<pre><code class="language-mermaid">flowchart LR
+    S["Sources&lt;br/&gt;(current exam guide PDF,&lt;br/&gt;official docs)"] --&gt; N["Notebook study guide"]
+    N --&gt; A{"Audit against&lt;br/&gt;current PDF,&lt;br/&gt;bullet by bullet"}
+    A --&gt;|"covered"| C["Keep + drill"]
+    A --&gt;|"missing / outdated"| G["Gap list"]
+    G --&gt; D["Read official docs&lt;br/&gt;for each gap"]
+    D --&gt; N
+</code></pre>
+
+<p>The audit is deliberately mechanical: every bullet under every “Considerations include” heading in the PDF becomes one row, and each row is marked <strong>covered</strong>, <strong>thin</strong>, or <strong>missing</strong>.</p>
+
+<h3 id="the-two-section-1-objectives-i-flagged">The Two Section 1 Objectives I Flagged</h3>
+
+<p>Section 1.1 of the current guide has twelve bullets. The ones my notes from the last three days already cover well are resource hierarchy, org policies, IAM roles in a project, enabling APIs, quotas, and (via yesterday) the whole of 1.2 billing. The two objectives I flagged as <strong>missing</strong> from my notes were:</p>
+
+<ol>
+  <li><strong>Configuring Cloud Asset Inventory and using Gemini Cloud Assist to analyze resources</strong></li>
+  <li><strong>Configuring Workforce Identity Federation</strong></li>
+</ol>
+
+<p>Both are easy to skip because they don’t fit the classic “project → IAM → billing” storyline, so I spent the rest of the day on the mechanics of each.</p>
+
+<h3 id="cloud-asset-inventory-in-one-paragraph">Cloud Asset Inventory in One Paragraph</h3>
+
+<p>Cloud Asset Inventory is a global <strong>metadata</strong> inventory: it lets me view, search, export, monitor, and analyze asset metadata across a project, folder, or organization. Key points from the docs:</p>
+
+<ul>
+  <li>Create/update/delete <strong>history is kept for up to 35 days</strong>; assets unchanged for longer just return their latest state.</li>
+  <li>It covers resources (VMs, buckets, …), <strong>policies</strong> (IAM allow policies, organization policies, Access Context Manager), and OS inventory runtime data.</li>
+  <li>It can <strong>export</strong> to Cloud Storage or BigQuery, and <strong>feeds</strong> can notify on changes.</li>
+  <li>It is <strong>not</strong> meant for real-time querying where stale data would break production or security enforcement; for live state, call the service’s own API.</li>
+</ul>
+
+<h3 id="workforce-identity-federation-in-one-paragraph">Workforce Identity Federation in One Paragraph</h3>
+
+<p>Workforce Identity Federation lets <strong>people</strong> (employees, partners, contractors) sign in to Google Cloud with an <strong>external IdP</strong> over <strong>OIDC or SAML 2.0</strong> (for example Microsoft Entra ID, AD FS, Okta) using SSO. It is <strong>sync-less</strong>: user accounts are not stored in Google Cloud, so there’s no need for Google Cloud Directory Sync. Pieces to remember:</p>
+
+<ul>
+  <li>A <strong>workforce identity pool</strong> is created at the <strong>organization</strong> level (location <code class="language-plaintext highlighter-rouge">global</code>), and its ID must be globally unique.</li>
+  <li>A <strong>workforce pool provider</strong> describes the trust relationship with the IdP, including <strong>attribute mapping</strong> and <strong>attribute conditions</strong>.</li>
+  <li>IAM grants use principal identifiers such as <code class="language-plaintext highlighter-rouge">principalSet://iam.googleapis.com/locations/global/workforcePools/POOL_ID/group/GROUP_ID</code>.</li>
+  <li><strong>Workforce</strong> federation is for human users; <strong>Workload</strong> Identity Federation is for workloads. The docs note workforce token exchange is capacity-modeled for human sign-in rates.</li>
+</ul>
+
+<hr />
+
+<h2 id="3-commands-i-went-through-today">3. Commands I Went Through Today</h2>
+
+<p>All examples use placeholder IDs. I read these against the gcloud reference; nothing here needs a paid resource.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Search every resource in a scope (needs cloudasset.assets.searchAllResources on that scope)</span>
+gcloud asset search-all-resources <span class="se">\</span>
+  <span class="nt">--scope</span><span class="o">=</span><span class="s1">'projects/my-sandbox-project'</span> <span class="se">\</span>
+  <span class="nt">--query</span><span class="o">=</span><span class="s1">'state:RUNNING'</span> <span class="se">\</span>
+  <span class="nt">--asset-types</span><span class="o">=</span><span class="s1">'compute.googleapis.com/Instance'</span>
+
+<span class="c"># Find anything in a us-west* location with a prod label</span>
+gcloud asset search-all-resources <span class="se">\</span>
+  <span class="nt">--scope</span><span class="o">=</span><span class="s1">'organizations/123456'</span> <span class="se">\</span>
+  <span class="nt">--query</span><span class="o">=</span><span class="s1">'location:us-west* AND labels.env:prod'</span>
+
+<span class="c"># Export a metadata snapshot of disks to Cloud Storage</span>
+gcloud asset <span class="nb">export</span> <span class="se">\</span>
+  <span class="nt">--project</span><span class="o">=</span><span class="s1">'my-sandbox-project'</span> <span class="se">\</span>
+  <span class="nt">--asset-types</span><span class="o">=</span><span class="s1">'compute.googleapis.com/Disk'</span> <span class="se">\</span>
+  <span class="nt">--content-type</span><span class="o">=</span>resource <span class="se">\</span>
+  <span class="nt">--output-path</span><span class="o">=</span><span class="s1">'gs://my-audit-bucket/disks.json'</span>
+
+<span class="c"># Create a workforce pool at the organization level</span>
+gcloud iam workforce-pools create my-workforce-pool <span class="se">\</span>
+  <span class="nt">--organization</span><span class="o">=</span>123456 <span class="se">\</span>
+  <span class="nt">--location</span><span class="o">=</span>global <span class="se">\</span>
+  <span class="nt">--display-name</span><span class="o">=</span><span class="s2">"Partner Engineers"</span> <span class="se">\</span>
+  <span class="nt">--session-duration</span><span class="o">=</span><span class="s2">"7200s"</span>
+</code></pre></div></div>
+
+<h3 id="expected-output">Expected Output</h3>
+
+<p>Reference behaviour described in the documentation (not captured from my own project):</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">search-all-resources</code> lists matching resources with fields such as <code class="language-plaintext highlighter-rouge">name</code>, <code class="language-plaintext highlighter-rouge">assetType</code>, <code class="language-plaintext highlighter-rouge">project</code>, <code class="language-plaintext highlighter-rouge">location</code>, and <code class="language-plaintext highlighter-rouge">state</code>; an empty result just returns nothing. An unsupported asset-type regex returns an <code class="language-plaintext highlighter-rouge">INVALID_ARGUMENT</code> error.</li>
+  <li><code class="language-plaintext highlighter-rouge">asset export</code> starts a long-running operation; its status is checked with <code class="language-plaintext highlighter-rouge">gcloud asset operations describe</code>, and the JSON lands at the given <code class="language-plaintext highlighter-rouge">gs://</code> path when done.</li>
+  <li><code class="language-plaintext highlighter-rouge">workforce-pools create</code> returns an operation and then the pool resource under <code class="language-plaintext highlighter-rouge">locations/global/workforcePools/my-workforce-pool</code>. It requires an organization, so it won’t work in a standalone project with no org.</li>
+</ul>
+
+<hr />
+
+<h2 id="4-common-mistakes-to-watch-for">4. Common Mistakes to Watch For</h2>
+
+<ul>
+  <li><strong>Studying from a stale guide.</strong> The exam guide is revised over time; a study guide built from an older copy will miss newer bullets. Always pull the PDF fresh from the official certification page before building or auditing notes.</li>
+  <li><strong>Trusting a summary over the source.</strong> A notebook summary can flatten “Workforce” and “Workload” Identity Federation into one idea. They solve different problems.</li>
+  <li><strong>Treating Asset Inventory as live state.</strong> It’s an inventory with a consistency model, not a real-time monitor.</li>
+  <li><strong>Wrong scope format.</strong> <code class="language-plaintext highlighter-rouge">--scope</code> expects <code class="language-plaintext highlighter-rouge">projects/ID</code>, <code class="language-plaintext highlighter-rouge">projects/NUMBER</code>, <code class="language-plaintext highlighter-rouge">folders/NUMBER</code>, or <code class="language-plaintext highlighter-rouge">organizations/NUMBER</code>, not a bare project ID.</li>
+  <li><strong>Forgetting the org prerequisite.</strong> Workforce pools, org policies, and folder-level searches all need an organization node.</li>
+</ul>
+
+<h3 id="troubleshooting-scenarios-i-worked-through">Troubleshooting Scenarios I Worked Through</h3>
+
+<ol>
+  <li><strong>Search returns PERMISSION_DENIED at organization scope but works on my project.</strong> The caller has the permission on the project only; <code class="language-plaintext highlighter-rouge">cloudasset.assets.searchAllResources</code> is needed on the organization scope itself (for example via a Cloud Asset viewer role granted there).</li>
+  <li><strong>A deleted VM still shows up in an export.</strong> Exports are snapshots of metadata at a point in time; check the snapshot time and the consistency model, and confirm live state with <code class="language-plaintext highlighter-rouge">gcloud compute instances list</code>.</li>
+  <li><strong>Federated users sign in but get 403 on a bucket.</strong> Sign-in proves identity, not authorization. Check that an IAM allow policy grants a role to the right <code class="language-plaintext highlighter-rouge">principal://</code> or <code class="language-plaintext highlighter-rouge">principalSet://</code> identifier and that the provider’s attribute mapping actually produces the group or attribute being referenced.</li>
+</ol>
+
+<hr />
+
+<h2 id="5-exercise-i-did-today-course-activities--exam-guide-gap-audit">5. Exercise I Did Today: Course Activities &amp; Exam-Guide Gap Audit</h2>
+
+<ol>
+  <li>I went through the course 77 lessons and recap, and used its method to build a study guide from the official exam guide PDF and the official docs I’ve used so far.</li>
+  <li>I turned every Section 1 bullet of the current PDF into a row in a coverage table and marked each as covered, thin, or missing.</li>
+  <li>I flagged the two missing objectives (Cloud Asset Inventory with Gemini Cloud Assist, and Workforce Identity Federation), read the official docs for both, and added a short note and one command for each.</li>
+  <li>I marked “thin” rows to revisit on their scheduled days: Cloud Identity user/group management, Google Cloud Observability setup, standalone organizations, cloud networking, and product availability by region/zone.</li>
+</ol>
+
+<p>No paid resources were created for this exercise.</p>
+
+<hr />
+
+<h2 id="6-questions-im-quizzing-myself-on">6. Questions I’m Quizzing Myself On</h2>
+
+<ol>
+  <li><strong>Question (Closed-book check):</strong> <em>Which two Section 1.1 objectives were missing from my notes?</em>
+    <ul>
+      <li><strong>My answer:</strong> Configuring Cloud Asset Inventory (and using Gemini Cloud Assist to analyze resources), and configuring Workforce Identity Federation. Both are in the current guide but didn’t appear in my project/IAM/billing notes.</li>
+    </ul>
+  </li>
+  <li><strong>Question:</strong> <em>An auditor wants a list of all Compute Engine disks across the organization as of last week, loaded into BigQuery. Which tool fits?</em>
+    <ul>
+      <li><strong>My answer:</strong> Cloud Asset Inventory <code class="language-plaintext highlighter-rouge">gcloud asset export</code> at organization scope with <code class="language-plaintext highlighter-rouge">--asset-types=compute.googleapis.com/Disk</code>, a <code class="language-plaintext highlighter-rouge">--snapshot-time</code> within the last 35 days, and a BigQuery destination.</li>
+    </ul>
+  </li>
+  <li><strong>Question:</strong> <em>Contractors must use their company’s Okta accounts to access one project without getting Google accounts. What do you configure?</em>
+    <ul>
+      <li><strong>My answer:</strong> A workforce identity pool with an OIDC or SAML provider for Okta, attribute mapping for their groups, and an IAM grant on the project to the matching <code class="language-plaintext highlighter-rouge">principalSet://</code> group identifier. Not Workload Identity Federation, and not Google Cloud Directory Sync.</li>
+    </ul>
+  </li>
+</ol>
+
+<hr />
+
+<h2 id="7-references-i-used-accessed-2027-01-01">7. References I Used (Accessed 2027-01-01)</h2>
+
+<ul>
+  <li>Google Skills — <a href="https://www.skills.google/course_templates/77">Build a Certification Study Guide: ACE Exam Prep</a></li>
+  <li>Google Cloud — <a href="https://services.google.com/fh/files/misc/associate_cloud_engineer_exam_guide_english.pdf">Associate Cloud Engineer exam guide (PDF)</a></li>
+  <li>Google Cloud — <a href="https://cloud.google.com/learn/certification/cloud-engineer">Associate Cloud Engineer certification page</a></li>
+  <li>Google Cloud Documentation — <a href="https://cloud.google.com/asset-inventory/docs/overview">Cloud Asset Inventory overview</a></li>
+  <li>Google Cloud SDK Reference — <a href="https://cloud.google.com/sdk/gcloud/reference/asset/search-all-resources">gcloud asset search-all-resources</a></li>
+  <li>Google Cloud SDK Reference — <a href="https://cloud.google.com/sdk/gcloud/reference/asset/export">gcloud asset export</a></li>
+  <li>Google Cloud Documentation — <a href="https://cloud.google.com/iam/docs/workforce-identity-federation">Workforce Identity Federation</a></li>
+  <li>Google Cloud SDK Reference — <a href="https://cloud.google.com/sdk/gcloud/reference/iam/workforce-pools/create">gcloud iam workforce-pools create</a></li>
+</ul>
+
+<h2 id="8-next-objective">8. Next Objective</h2>
+
+<p><strong>2027-01-02 — Access lab:</strong> Next I’m using temporary lab identities to grant and revoke bucket access, comparing user, group, and role scope, and answering whether a project viewer can write objects.</p>
+
+  </div>
+</article>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>
+        <strong>Cloud Certification Journey</strong> · Mohammed Tayeb (Asia/Dhaka) ·
+        <a href="/cloud-certification-journey/about.html">About this journal</a> ·
+        <a href="/cloud-certification-journey/progress.html">My Progress</a>.
+      </p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      document.querySelectorAll("pre > code.language-mermaid").forEach(function (codeEl) {
+        var pre = codeEl.parentElement;
+        var div = document.createElement("div");
+        div.className = "mermaid";
+        div.textContent = codeEl.textContent;
+        pre.replaceWith(div);
+      });
+      if (window.mermaid) {
+        mermaid.initialize({ startOnLoad: true, theme: "neutral" });
+      }
+    });
+  </script>
+</body>
+</html>

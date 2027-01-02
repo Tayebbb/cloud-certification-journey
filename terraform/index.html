@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HashiCorp Terraform Associate (004) · Cloud Certification Journey</title>
+  <meta name="description" content="Public certification learning journal for Terraform Associate (004) and Google Cloud Associate Cloud Engineer.">
+  <link rel="stylesheet" href="/cloud-certification-journey/assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="site-title" href="/cloud-certification-journey/">Cloud Certification Journey</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/cloud-certification-journey/roadmap.html">Roadmap</a>
+        <a href="/cloud-certification-journey/daily/">Daily</a>
+        <a href="/cloud-certification-journey/articles/">Articles</a>
+        <a href="/cloud-certification-journey/weekly/">Weekly</a>
+        <a href="/cloud-certification-journey/progress.html">Progress</a>
+        <a href="/cloud-certification-journey/about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <h1 id="hashicorp-certified-terraform-associate-004-primary-track">HashiCorp Certified: Terraform Associate (004) (Primary Track)</h1>
+
+<ul>
+  <li><strong>My plan:</strong> This is my primary certification, with a target exam date of <strong>March 26, 2027</strong> (alternate Mar 28).</li>
+  <li><strong>Tested Version:</strong> Terraform 1.12 (including HCP Terraform concepts).</li>
+  <li><strong>Objectives I need to study (T1–T8):</strong>
+    <ul>
+      <li><strong>T1:</strong> Understand Infrastructure as Code (IaC) concepts</li>
+      <li><strong>T2:</strong> Understand Terraform’s purpose (vs other IaC)</li>
+      <li><strong>T3:</strong> Understand Terraform basics</li>
+      <li><strong>T4:</strong> Use Terraform outside of core workflow (incl. 004 additions: <code class="language-plaintext highlighter-rouge">depends_on</code>/<code class="language-plaintext highlighter-rouge">create_before_destroy</code>, custom validation conditions, ephemeral values &amp; write-only arguments)</li>
+      <li><strong>T5:</strong> Interact with Terraform modules</li>
+      <li><strong>T6:</strong> Use the core Terraform workflow</li>
+      <li><strong>T7:</strong> Implement and maintain state</li>
+      <li><strong>T8:</strong> Understand HCP Terraform capabilities (incl. 004 addition: workspaces &amp; projects)</li>
+    </ul>
+  </li>
+</ul>
+
+<h2 id="my-terraform-notes">My Terraform Notes</h2>
+
+<p><em>I plan to start my dedicated Terraform notes on <strong>2027-02-23</strong> (or earlier if I defer ACE). See the <a href="/cloud-certification-journey/daily/2026/12/2026-12-29.html">2026-12-29 Baseline Overview</a> for the Terraform 004 domain map.</em></p>
+
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>
+        <strong>Cloud Certification Journey</strong> · Mohammed Tayeb (Asia/Dhaka) ·
+        <a href="/cloud-certification-journey/about.html">About this journal</a> ·
+        <a href="/cloud-certification-journey/progress.html">My Progress</a>.
+      </p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      document.querySelectorAll("pre > code.language-mermaid").forEach(function (codeEl) {
+        var pre = codeEl.parentElement;
+        var div = document.createElement("div");
+        div.className = "mermaid";
+        div.textContent = codeEl.textContent;
+        pre.replaceWith(div);
+      });
+      if (window.mermaid) {
+        mermaid.initialize({ startOnLoad: true, theme: "neutral" });
+      }
+    });
+  </script>
+</body>
+</html>

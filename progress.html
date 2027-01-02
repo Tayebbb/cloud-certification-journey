@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Progress · Cloud Certification Journey</title>
+  <meta name="description" content="Public certification learning journal for Terraform Associate (004) and Google Cloud Associate Cloud Engineer.">
+  <link rel="stylesheet" href="/cloud-certification-journey/assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="site-title" href="/cloud-certification-journey/">Cloud Certification Journey</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/cloud-certification-journey/roadmap.html">Roadmap</a>
+        <a href="/cloud-certification-journey/daily/">Daily</a>
+        <a href="/cloud-certification-journey/articles/">Articles</a>
+        <a href="/cloud-certification-journey/weekly/">Weekly</a>
+        <a href="/cloud-certification-journey/progress.html">Progress</a>
+        <a href="/cloud-certification-journey/about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <h1 id="my-progress">My Progress</h1>
+
+<p>Here are the study days and exercises I’ve completed. I don’t share my diagnostic, mock, or exam scores here.</p>
+
+<h2 id="summary">Summary</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Metric</th>
+      <th style="text-align: right">Count</th>
+      <th>Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Days in my study plan</td>
+      <td style="text-align: right">93</td>
+      <td>Scheduled from 2026-12-29 through 2027-03-31 (Asia/Dhaka)</td>
+    </tr>
+    <tr>
+      <td>Completed study days</td>
+      <td style="text-align: right">5</td>
+      <td>Each entry describes the day’s topic and exercise</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="completed-study-days">Completed Study Days</h2>
+
+<ul>
+
+  <li><strong>2027-01-02</strong> — <a href="/cloud-certification-journey/daily/2027/01/2027-01-02.html">Access Lab: Granting and Revoking Cloud Storage Access with IAM</a> <span class="badge badge-done">Done</span></li>
+
+  <li><strong>2027-01-01</strong> — <a href="/cloud-certification-journey/daily/2027/01/2027-01-01.html">ACE Preparation Course: Building a Study Guide and Auditing It Against the Exam Guide</a> <span class="badge badge-done">Done</span></li>
+
+  <li><strong>2026-12-31</strong> — <a href="/cloud-certification-journey/daily/2026/12/2026-12-31.html">Billing Exposure: Billing Accounts, Budgets, Exports &amp; Quotas</a> <span class="badge badge-done">Done</span></li>
+
+  <li><strong>2026-12-30</strong> — <a href="/cloud-certification-journey/daily/2026/12/2026-12-30.html">Project Boundaries: Google Cloud Resource Hierarchy &amp; gcloud CLI Configurations</a> <span class="badge badge-done">Done</span></li>
+
+  <li><strong>2026-12-29</strong> — <a href="/cloud-certification-journey/daily/2026/12/2026-12-29.html">Baseline Under Time Pressure: Self-Diagnostic Methodology &amp; Two-Track Exam Overview</a> <span class="badge badge-done">Done</span></li>
+
+</ul>
+
+<h2 id="my-exam-plans">My Exam Plans</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Exam</th>
+      <th>My Plan</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>HashiCorp Certified: Terraform Associate (004)</td>
+      <td>Primary (Target: 2027-03-26)</td>
+      <td>Not booked</td>
+    </tr>
+    <tr>
+      <td>Google Cloud Associate Cloud Engineer</td>
+      <td>Conditional (Target: 2027-02-18)</td>
+      <td>Not booked</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="additional-records">Additional Records</h2>
+
+<p>Any further records I choose to share will be listed in my <a href="/cloud-certification-journey/evidence-index.html">evidence index</a>.</p>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>
+        <strong>Cloud Certification Journey</strong> · Mohammed Tayeb (Asia/Dhaka) ·
+        <a href="/cloud-certification-journey/about.html">About this journal</a> ·
+        <a href="/cloud-certification-journey/progress.html">My Progress</a>.
+      </p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      document.querySelectorAll("pre > code.language-mermaid").forEach(function (codeEl) {
+        var pre = codeEl.parentElement;
+        var div = document.createElement("div");
+        div.className = "mermaid";
+        div.textContent = codeEl.textContent;
+        pre.replaceWith(div);
+      });
+      if (window.mermaid) {
+        mermaid.initialize({ startOnLoad: true, theme: "neutral" });
+      }
+    });
+  </script>
+</body>
+</html>

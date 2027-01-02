@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Before My First Paid Command: Proof, Boundaries, and Billing Exposure in a Google Cloud Sandbox · Cloud Certification Journey</title>
+  <meta name="description" content="Public certification learning journal for Terraform Associate (004) and Google Cloud Associate Cloud Engineer.">
+  <link rel="stylesheet" href="/cloud-certification-journey/assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="site-title" href="/cloud-certification-journey/">Cloud Certification Journey</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/cloud-certification-journey/roadmap.html">Roadmap</a>
+        <a href="/cloud-certification-journey/daily/">Daily</a>
+        <a href="/cloud-certification-journey/articles/">Articles</a>
+        <a href="/cloud-certification-journey/weekly/">Weekly</a>
+        <a href="/cloud-certification-journey/progress.html">Progress</a>
+        <a href="/cloud-certification-journey/about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <article class="lesson">
+  <header class="lesson-header">
+    <h1>Before My First Paid Command: Proof, Boundaries, and Billing Exposure in a Google Cloud Sandbox</h1>
+    <div class="meta-bar">
+      <span class="badge badge-date">2026-12-31</span>
+      <span class="badge badge-track">Associate Cloud Engineer</span>
+      
+    </div>
+  </header>
+
+  <div class="lesson-body">
+    <h2 id="the-question-i-kept-coming-back-to">The question I kept coming back to</h2>
+
+<p>Looking back over my first three study days, one question tied everything together:</p>
+
+<blockquote>
+  <p><strong>Before I run my first command that can cost money in a Google Cloud sandbox, what do I need to be able to prove?</strong></p>
+</blockquote>
+
+<p>Each day answered one part of it:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Note</th>
+      <th>The part of the question it answered</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2026-12-29</td>
+      <td><a href="/cloud-certification-journey/daily/2026/12/2026-12-29.html">Baseline under time pressure</a></td>
+      <td><em>What counts as proof?</em> Feeling familiar with something is not the same as being able to demonstrate it.</td>
+    </tr>
+    <tr>
+      <td>2026-12-30</td>
+      <td><a href="/cloud-certification-journey/daily/2026/12/2026-12-30.html">Project boundaries</a></td>
+      <td><em>Where will my command land, and who else can reach it?</em> The resource hierarchy, inherited IAM, and <code class="language-plaintext highlighter-rouge">gcloud</code> configurations.</td>
+    </tr>
+    <tr>
+      <td>2026-12-31</td>
+      <td><a href="/cloud-certification-journey/daily/2026/12/2026-12-31.html">Billing exposure</a></td>
+      <td><em>What can it cost, and what actually stops it?</em> Billing accounts, alerts-only budgets, exports, and quotas.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>My thesis after these three days: <strong>a safe sandbox is three separate checks, not one.</strong> I have to confirm the <em>context</em> (which project and identity my tools are pointed at), the <em>boundary</em> (who inherits access to it), and the <em>exposure</em> (which billing account pays and how I find out when spend climbs). And following the rubric from day one, each check should be something I can show, not just something I believe.</p>
+
+<hr />
+
+<h2 id="three-layers-three-different-failure-modes">Three layers, three different failure modes</h2>
+
+<p>What clicked for me when I put the notes side by side is that each layer fails differently, and a control for one layer does nothing for the others.</p>
+
+<pre><code class="language-mermaid">flowchart TD
+    Q["I'm about to create a resource"] --&gt; C{"Context:&lt;br/&gt;is the active gcloud project&lt;br/&gt;the sandbox?"}
+    C -- No --&gt; X1["Stop: switch configuration&lt;br/&gt;or pass --project"]
+    C -- Yes --&gt; B{"Boundary:&lt;br/&gt;does inherited IAM reach&lt;br/&gt;beyond who I expect?"}
+    B -- Yes --&gt; X2["Stop: move bindings down&lt;br/&gt;to project level"]
+    B -- No --&gt; E{"Exposure:&lt;br/&gt;billing linked AND a budget&lt;br/&gt;with alert recipients?"}
+    E -- No --&gt; X3["Stop: add a budget and&lt;br/&gt;a teardown plan first"]
+    E -- Yes --&gt; G["Proceed, and know that the budget&lt;br/&gt;alerts but does not cap"]
+</code></pre>
+
+<hr />
+
+<h2 id="decision-table-which-layer-did-this-go-wrong-in">Decision table: which layer did this go wrong in?</h2>
+
+<p>This is the table I put together to quiz myself. None of these rows is taken from my notes word for word. Each one is a scenario where I have to name the layer first and then the control.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Scenario</th>
+      <th>Layer</th>
+      <th>Why the obvious fix doesn’t work</th>
+      <th>The control that actually helps</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>A test VM was created in the staging project instead of the sandbox</td>
+      <td>Context</td>
+      <td>Checking the budget would not have caught it: staging may have its own budget, or none</td>
+      <td>Named <code class="language-plaintext highlighter-rouge">gcloud</code> configurations, verify with <code class="language-plaintext highlighter-rouge">gcloud config get project</code>, or pass <code class="language-plaintext highlighter-rouge">--project</code> per command</td>
+    </tr>
+    <tr>
+      <td>A teammate who should only see staging can also view the sandbox</td>
+      <td>Boundary</td>
+      <td>Removing their role on the sandbox project does nothing if the grant is inherited from the folder</td>
+      <td>Remove or narrow the binding where it is attached (folder), or use IAM deny policies where they apply</td>
+    </tr>
+    <tr>
+      <td>A VM was left running over a weekend and spend went past the budget</td>
+      <td>Exposure</td>
+      <td>The budget is alerts-only, so it only sent email; nobody was there to act</td>
+      <td>Pub/Sub notification plus automation, a spend cap budget where supported, and a teardown checklist</td>
+    </tr>
+    <tr>
+      <td>A budget showed almost no spend while usage was clearly growing</td>
+      <td>Exposure (scope)</td>
+      <td>The budget counted credits, or was scoped to one project while spend landed in another on the same billing account</td>
+      <td>Check the budget’s project/service filter and credit treatment; set a separate budget per sandbox project</td>
+    </tr>
+    <tr>
+      <td>Terraform created resources in the wrong project even though <code class="language-plaintext highlighter-rouge">gcloud config</code> was correct</td>
+      <td>Context</td>
+      <td><code class="language-plaintext highlighter-rouge">gcloud</code> properties don’t set credentials for client libraries or Terraform</td>
+      <td>Set the provider’s <code class="language-plaintext highlighter-rouge">project</code> explicitly and check Application Default Credentials separately</td>
+    </tr>
+    <tr>
+      <td>A mistake tried to create dozens of VMs at once</td>
+      <td>Exposure (capacity)</td>
+      <td>A budget would only report it after the cost data arrived</td>
+      <td>Low allocation quotas in the sandbox limit how much a mistake can create in the first place</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The pattern I take away: <strong>context mistakes are prevented, boundary mistakes are designed out, and exposure is only detected unless I add something that acts.</strong></p>
+
+<hr />
+
+<h2 id="new-worked-example-a-pre-flight-check-i-can-repeat">New worked example: a pre-flight check I can repeat</h2>
+
+<p>To turn the three layers into something reproducible (day one’s standard), I wrote a short pre-flight script that runs only read-only commands. All IDs are synthetic placeholders.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">#!/usr/bin/env bash</span>
+<span class="c"># preflight.sh: read-only checks before creating anything in the sandbox</span>
+<span class="nb">set</span> <span class="nt">-euo</span> pipefail
+
+<span class="nv">EXPECTED_PROJECT</span><span class="o">=</span><span class="s2">"sandbox-demo-000000"</span>
+<span class="nv">BILLING_ACCOUNT</span><span class="o">=</span><span class="s2">"000000-AAAAAA-BBBBBB"</span>
+
+<span class="c"># 1. Context: is the active configuration pointed at the sandbox?</span>
+<span class="nv">ACTIVE_PROJECT</span><span class="o">=</span><span class="s2">"</span><span class="si">$(</span>gcloud config get project 2&gt;/dev/null<span class="si">)</span><span class="s2">"</span>
+<span class="k">if</span> <span class="o">[</span> <span class="s2">"</span><span class="nv">$ACTIVE_PROJECT</span><span class="s2">"</span> <span class="o">!=</span> <span class="s2">"</span><span class="nv">$EXPECTED_PROJECT</span><span class="s2">"</span> <span class="o">]</span><span class="p">;</span> <span class="k">then
+  </span><span class="nb">echo</span> <span class="s2">"STOP: active project is '</span><span class="k">${</span><span class="nv">ACTIVE_PROJECT</span><span class="k">}</span><span class="s2">', expected '</span><span class="k">${</span><span class="nv">EXPECTED_PROJECT</span><span class="k">}</span><span class="s2">'"</span>
+  <span class="nb">exit </span>1
+<span class="k">fi
+</span>gcloud config configurations list <span class="nt">--filter</span><span class="o">=</span><span class="s2">"is_active=true"</span> <span class="nt">--format</span><span class="o">=</span><span class="s2">"value(name)"</span>
+
+<span class="c"># 2. Boundary: who has access on the project itself?</span>
+<span class="c">#    (Inherited bindings live on the folder/org and need checking there too.)</span>
+gcloud projects get-iam-policy <span class="s2">"</span><span class="nv">$EXPECTED_PROJECT</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">--flatten</span><span class="o">=</span><span class="s2">"bindings[].members"</span> <span class="se">\</span>
+  <span class="nt">--format</span><span class="o">=</span><span class="s2">"table(bindings.role, bindings.members)"</span>
+
+<span class="c"># 3. Exposure: which billing account pays, and do budgets exist?</span>
+gcloud billing projects describe <span class="s2">"</span><span class="nv">$EXPECTED_PROJECT</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">--format</span><span class="o">=</span><span class="s2">"value(billingEnabled, billingAccountName)"</span>
+gcloud billing budgets list <span class="nt">--billing-account</span><span class="o">=</span><span class="s2">"</span><span class="nv">$BILLING_ACCOUNT</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">--format</span><span class="o">=</span><span class="s2">"table(displayName, amount.specifiedAmount.units, budgetFilter.projects)"</span>
+</code></pre></div></div>
+
+<h3 id="expected-output">Expected output</h3>
+
+<p>As a reference, based on the documented fields and the placeholder values (not output from a real account), a passing run should look roughly like this:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>cert-sandbox
+ROLE           MEMBERS
+roles/owner    user:learner@example.com
+True    billingAccounts/000000-AAAAAA-BBBBBB
+DISPLAY_NAME          UNITS  PROJECTS
+cert-sandbox-monthly  10     ['projects/123456789012']
+</code></pre></div></div>
+
+<p>Two details I had to get right here:</p>
+
+<ul>
+  <li>The budget filter lists projects as <code class="language-plaintext highlighter-rouge">projects/{project}</code>, and the value that comes back can be the project number rather than the ID I typed. To match it against the sandbox I also look up the number with <code class="language-plaintext highlighter-rouge">gcloud projects describe sandbox-demo-000000 --format="value(projectNumber)"</code>. That connects straight back to the project name vs. ID vs. number mistake from day two.</li>
+  <li><code class="language-plaintext highlighter-rouge">gcloud projects get-iam-policy</code> only shows bindings attached to the project. Inherited access, the day-two question, has to be checked on the parent folder or organization as well.</li>
+</ul>
+
+<h3 id="what-the-5090100-thresholds-mean-in-money">What the 50/90/100% thresholds mean in money</h3>
+
+<p>For the placeholder budget of 10 USD per month with the rules I drafted on day three:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Threshold rule</th>
+      <th>Basis</th>
+      <th>Alert when spend reaches</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">percent=0.50</code></td>
+      <td>actual</td>
+      <td>5 USD</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">percent=0.90</code></td>
+      <td>actual</td>
+      <td>9 USD</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">percent=1.00</code></td>
+      <td>actual</td>
+      <td>10 USD</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">percent=1.00,basis=forecasted-spend</code></td>
+      <td>forecasted</td>
+      <td>the forecast for the month crosses 10 USD, which can fire before actual spend does</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The forecasted rule is the one that gives me early warning. The actual-spend rules only confirm what has already been billed.</p>
+
+<hr />
+
+<h2 id="failure-case-the-check-passes-and-spend-still-overshoots">Failure case: the check passes and spend still overshoots</h2>
+
+<p>This is the part I most want to remember. The pre-flight script can pass all three checks and the sandbox can still go over budget, because:</p>
+
+<ol>
+  <li><strong>Delay.</strong> Cost data reaches the budget after the usage happens, so alerts come late. That’s why the budget docs suggest setting the amount below what you can really afford.</li>
+  <li><strong>Alerts aren’t actions.</strong> A passing exposure check only proves that a budget <em>exists</em>. It doesn’t prove anything will stop the resource.</li>
+  <li><strong>The script checks <code class="language-plaintext highlighter-rouge">gcloud</code>, not every tool.</strong> Terraform and client libraries use their own project settings and Application Default Credentials, so a correct <code class="language-plaintext highlighter-rouge">gcloud config</code> says nothing about them.</li>
+  <li><strong>Project-level IAM isn’t the whole picture.</strong> Folder and organization grants still apply.</li>
+</ol>
+
+<p>So the honest result of the pre-flight check is “the obvious mistakes are ruled out”, not “this sandbox is safe”. For a real guardrail I’d still need a teardown checklist, a Pub/Sub notification wired to something that acts (or a spend cap budget where it’s supported), and low quotas.</p>
+
+<hr />
+
+<h2 id="limitations">Limitations</h2>
+
+<ul>
+  <li>Every ID, account, and output block in this article is a synthetic placeholder, and the expected output is a reference based on the documentation, not a capture from a real project.</li>
+  <li>The commands are read-only, and the example didn’t need any cloud resources.</li>
+  <li>Spend cap budgets and quota defaults depend on the service and account, so I’ll check the current documentation before relying on them.</li>
+</ul>
+
+<hr />
+
+<h2 id="questions-im-quizzing-myself-on">Questions I’m quizzing myself on</h2>
+
+<ol>
+  <li><strong>My budget alert email arrived at 100% but the VM is still running. Which layer failed, and what was missing?</strong>
+    <ul>
+      <li><strong>My answer:</strong> Exposure. Nothing failed technically: an alerts-only budget is designed to notify. What was missing was an action, meaning a Pub/Sub-triggered automation, a spend cap budget where supported, or a person following the teardown checklist.</li>
+    </ul>
+  </li>
+  <li><strong>My pre-flight script says the active project is correct, but Terraform still created resources elsewhere. Why?</strong>
+    <ul>
+      <li><strong>My answer:</strong> The script checked <code class="language-plaintext highlighter-rouge">gcloud</code> configuration properties, while Terraform uses its provider configuration and Application Default Credentials. Context has to be checked per tool.</li>
+    </ul>
+  </li>
+</ol>
+
+<hr />
+
+<h2 id="sources-accessed-2026-12-31">Sources (accessed 2026-12-31)</h2>
+
+<ul>
+  <li>Google Cloud — <a href="https://docs.cloud.google.com/billing/docs/how-to/budgets">Create, edit, or delete budgets and budget alerts</a></li>
+  <li>Google Cloud — <a href="https://cloud.google.com/billing/docs/reference/budget/rest/v1/billingAccounts.budgets">Budget API resource: billingAccounts.budgets</a></li>
+  <li>Google Cloud SDK — <a href="https://cloud.google.com/sdk/gcloud/reference/billing/budgets/list">gcloud billing budgets list</a></li>
+  <li>Google Cloud SDK — <a href="https://cloud.google.com/sdk/gcloud/reference/billing/projects/describe">gcloud billing projects describe</a></li>
+  <li>Google Cloud SDK — <a href="https://cloud.google.com/sdk/gcloud/reference/config/get">gcloud config get</a></li>
+  <li>Google Cloud SDK — <a href="https://cloud.google.com/sdk/gcloud/reference/projects/get-iam-policy">gcloud projects get-iam-policy</a></li>
+  <li>Google Cloud — <a href="https://cloud.google.com/sdk/docs/configurations">Managing gcloud CLI configurations</a></li>
+  <li>Google Cloud — <a href="https://cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy">Resource hierarchy</a></li>
+</ul>
+
+<h2 id="next-step">Next step</h2>
+
+<p>The next three days move from <em>where things live</em> to <em>who can act on them</em>: access and identity administration. I’ll check whether the boundary layer in this table holds up once groups and service accounts are involved.</p>
+
+  </div>
+</article>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>
+        <strong>Cloud Certification Journey</strong> · Mohammed Tayeb (Asia/Dhaka) ·
+        <a href="/cloud-certification-journey/about.html">About this journal</a> ·
+        <a href="/cloud-certification-journey/progress.html">My Progress</a>.
+      </p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      document.querySelectorAll("pre > code.language-mermaid").forEach(function (codeEl) {
+        var pre = codeEl.parentElement;
+        var div = document.createElement("div");
+        div.className = "mermaid";
+        div.textContent = codeEl.textContent;
+        pre.replaceWith(div);
+      });
+      if (window.mermaid) {
+        mermaid.initialize({ startOnLoad: true, theme: "neutral" });
+      }
+    });
+  </script>
+</body>
+</html>

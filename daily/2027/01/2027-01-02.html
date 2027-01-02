@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Access Lab: Granting and Revoking Cloud Storage Access with IAM · Cloud Certification Journey</title>
+  <meta name="description" content="Public certification learning journal for Terraform Associate (004) and Google Cloud Associate Cloud Engineer.">
+  <link rel="stylesheet" href="/cloud-certification-journey/assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="site-title" href="/cloud-certification-journey/">Cloud Certification Journey</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/cloud-certification-journey/roadmap.html">Roadmap</a>
+        <a href="/cloud-certification-journey/daily/">Daily</a>
+        <a href="/cloud-certification-journey/articles/">Articles</a>
+        <a href="/cloud-certification-journey/weekly/">Weekly</a>
+        <a href="/cloud-certification-journey/progress.html">Progress</a>
+        <a href="/cloud-certification-journey/about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <article class="lesson">
+  <header class="lesson-header">
+    <h1>Access Lab: Granting and Revoking Cloud Storage Access with IAM</h1>
+    <div class="meta-bar">
+      <span class="badge badge-date">2027-01-02</span>
+      <span class="badge badge-track">Associate Cloud Engineer</span>
+      <span class="badge badge-done">Done</span>
+    </div>
+  </header>
+
+  <div class="lesson-body">
+    <h2 id="1-what-i-studied-today">1. What I Studied Today</h2>
+
+<p>Today I worked through an access lab on Cloud Storage: I used temporary lab identities to grant and then revoke bucket access, and compared how far a grant reaches depending on <em>who</em> it names (a user, a group, a service account) and <em>where</em> it is attached (project vs. bucket).</p>
+
+<ul>
+  <li><strong>My track:</strong> Google Cloud Associate Cloud Engineer — <strong>Domain 4 (Configuring access and security)</strong></li>
+  <li><strong>Topic:</strong> Access lab</li>
+  <li><strong>Subtopics:</strong>
+    <ul>
+      <li>Use temporary lab identities to grant and revoke bucket access</li>
+      <li>Compare user, group and role scope</li>
+    </ul>
+  </li>
+  <li><strong>Question I reviewed without notes:</strong> <strong>Can a project viewer write objects?</strong></li>
+</ul>
+
+<hr />
+
+<h2 id="2-what-clicked-for-me">2. What Clicked for Me</h2>
+
+<h3 id="an-allow-policy-is-just-who--role--where">An Allow Policy Is Just “Who + Role + Where”</h3>
+
+<p>Every IAM grant is a <strong>binding</strong> inside an <strong>allow policy</strong>: a principal (<code class="language-plaintext highlighter-rouge">user:</code>, <code class="language-plaintext highlighter-rouge">group:</code>, <code class="language-plaintext highlighter-rouge">serviceAccount:</code>, <code class="language-plaintext highlighter-rouge">domain:</code>, or the special <code class="language-plaintext highlighter-rouge">allUsers</code> / <code class="language-plaintext highlighter-rouge">allAuthenticatedUsers</code>) is bound to a role, and the policy is attached to a resource. Policies are inherited downward: organization → folder → project → bucket → (managed folder). The effective access on an object is the <strong>union</strong> of everything granted at each level above it.</p>
+
+<pre><code class="language-mermaid">flowchart TD
+    O["Organization policy"] --&gt; F["Folder policy"]
+    F --&gt; P["Project policy&lt;br/&gt;e.g. roles/viewer for group:analysts"]
+    P --&gt; B["Bucket policy&lt;br/&gt;e.g. roles/storage.objectViewer for user:reader"]
+    B --&gt; OBJ["Objects in the bucket"]
+    OBJ --&gt; E{"Effective access =&lt;br/&gt;union of all grants above"}
+</code></pre>
+
+<p>What clicked for me: granting at the <strong>project</strong> level is a blunt instrument. A role granted on the project applies to <em>every</em> bucket in the project, including buckets created next month. Granting on the <strong>bucket</strong> keeps the blast radius to that one bucket.</p>
+
+<h3 id="user-vs-group-vs-service-account-scope">User vs. Group vs. Service Account Scope</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Principal type</th>
+      <th>Example</th>
+      <th>When I’d use it</th>
+      <th>Revocation story</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">user:</code></td>
+      <td><code class="language-plaintext highlighter-rouge">user:reader@example.com</code></td>
+      <td>One-off, personal access</td>
+      <td>Remove the binding on each resource it appears on</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">group:</code></td>
+      <td><code class="language-plaintext highlighter-rouge">group:data-readers@example.com</code></td>
+      <td>Teams; the default for real access</td>
+      <td>Remove the person from the group once (propagation can take longer than policy edits)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">serviceAccount:</code></td>
+      <td><code class="language-plaintext highlighter-rouge">serviceAccount:app@PROJECT_ID.iam.gserviceaccount.com</code></td>
+      <td>Workloads and test identities</td>
+      <td>Remove the binding, or disable/delete the account</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Granting to groups means the <em>policy</em> rarely changes; only the membership does. That keeps policies short and auditable.</p>
+
+<h3 id="basic-roles-behave-surprisingly-in-cloud-storage">Basic Roles Behave Surprisingly in Cloud Storage</h3>
+
+<p>This was the core of today’s question. The Cloud Storage IAM docs are explicit that basic roles (<code class="language-plaintext highlighter-rouge">roles/viewer</code>, <code class="language-plaintext highlighter-rouge">roles/editor</code>, <code class="language-plaintext highlighter-rouge">roles/owner</code>) <strong>can only be granted on the whole project</strong>, and they give Cloud Storage access in two parts:</p>
+
+<ol>
+  <li><strong>Intrinsic permissions.</strong> For <code class="language-plaintext highlighter-rouge">roles/viewer</code> these are only <code class="language-plaintext highlighter-rouge">storage.buckets.list</code>, <code class="language-plaintext highlighter-rouge">storage.buckets.getIpFilter</code>, <code class="language-plaintext highlighter-rouge">storage.hmacKeys.get</code> and <code class="language-plaintext highlighter-rouge">storage.hmacKeys.list</code>. Nothing about objects at all.</li>
+  <li><strong>Convenience values.</strong> Each basic role acts like a group (<code class="language-plaintext highlighter-rouge">projectViewer:PROJECT_ID</code>, <code class="language-plaintext highlighter-rouge">projectEditor:…</code>, <code class="language-plaintext highlighter-rouge">projectOwner:…</code>). When a bucket with <strong>uniform bucket-level access</strong> is created, <code class="language-plaintext highlighter-rouge">projectViewer</code> gets <code class="language-plaintext highlighter-rouge">roles/storage.legacyBucketReader</code> (which includes <code class="language-plaintext highlighter-rouge">storage.objects.list</code>) and <code class="language-plaintext highlighter-rouge">roles/storage.legacyObjectReader</code> (<code class="language-plaintext highlighter-rouge">storage.objects.get</code>) on that bucket.</li>
+</ol>
+
+<p>So a project viewer can normally <strong>list and read</strong> objects, but only because of bucket-level convenience bindings that someone can remove. And nowhere in that chain is <code class="language-plaintext highlighter-rouge">storage.objects.create</code>.</p>
+
+<h3 id="the-predefined-roles-i-compared">The Predefined Roles I Compared</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Role</th>
+      <th>Key object permissions</th>
+      <th>Notes from the docs</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">roles/storage.objectViewer</code></td>
+      <td><code class="language-plaintext highlighter-rouge">objects.get</code>, <code class="language-plaintext highlighter-rouge">objects.list</code></td>
+      <td>View and list objects, not ACLs</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">roles/storage.objectCreator</code></td>
+      <td><code class="language-plaintext highlighter-rouge">objects.create</code></td>
+      <td>Create only; <strong>cannot view, delete, or overwrite</strong></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">roles/storage.objectUser</code></td>
+      <td>create, read, update, delete</td>
+      <td>Everyday read/write</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">roles/storage.objectAdmin</code></td>
+      <td>full object control</td>
+      <td>Includes listing, creating, viewing, deleting</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">roles/viewer</code> (basic)</td>
+      <td>none intrinsically</td>
+      <td>Read via convenience values only</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The objectCreator row is a classic exam trap: an upload of a <em>new</em> name works, but overwriting an existing object fails because overwriting requires delete permission too.</p>
+
+<h3 id="propagation-is-not-instant">Propagation Is Not Instant</h3>
+
+<p>The IAM propagation docs say a policy change typically takes effect in <strong>about 2 minutes, potentially 7 minutes or longer</strong>, and a group membership change can take <strong>several minutes, potentially hours</strong>. So “I revoked it and it still works” in the first minute is expected, not a bug.</p>
+
+<hr />
+
+<h2 id="3-commands-i-went-through-today">3. Commands I Went Through Today</h2>
+
+<p>Placeholders (<code class="language-plaintext highlighter-rouge">PROJECT_ID</code>, <code class="language-plaintext highlighter-rouge">BUCKET</code>, identities at <code class="language-plaintext highlighter-rouge">example.com</code>) are synthetic. Each command follows the <code class="language-plaintext highlighter-rouge">gcloud storage</code> and <code class="language-plaintext highlighter-rouge">gcloud projects</code> reference pages.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Create a lab bucket with uniform bucket-level access (IAM only, no object ACLs)</span>
+gcloud storage buckets create gs://BUCKET <span class="nt">--location</span><span class="o">=</span>us-central1 <span class="nt">--uniform-bucket-level-access</span>
+
+<span class="c"># Before: inspect the bucket's allow policy (note the projectViewer/projectEditor/projectOwner bindings)</span>
+gcloud storage buckets get-iam-policy gs://BUCKET <span class="nt">--format</span><span class="o">=</span>json
+
+<span class="c"># Grant a project-wide basic role to a test identity</span>
+gcloud projects add-iam-policy-binding PROJECT_ID <span class="se">\</span>
+  <span class="nt">--member</span><span class="o">=</span>serviceAccount:lab-viewer@PROJECT_ID.iam.gserviceaccount.com <span class="se">\</span>
+  <span class="nt">--role</span><span class="o">=</span>roles/viewer
+
+<span class="c"># Grant create-only access on just this bucket to a second test identity</span>
+gcloud storage buckets add-iam-policy-binding gs://BUCKET <span class="se">\</span>
+  <span class="nt">--member</span><span class="o">=</span>serviceAccount:lab-writer@PROJECT_ID.iam.gserviceaccount.com <span class="se">\</span>
+  <span class="nt">--role</span><span class="o">=</span>roles/storage.objectCreator
+
+<span class="c"># Grant read access on just this bucket to a group</span>
+gcloud storage buckets add-iam-policy-binding gs://BUCKET <span class="se">\</span>
+  <span class="nt">--member</span><span class="o">=</span>group:data-readers@example.com <span class="se">\</span>
+  <span class="nt">--role</span><span class="o">=</span>roles/storage.objectViewer
+
+<span class="c"># Test as each identity (needs roles/iam.serviceAccountTokenCreator on the service account)</span>
+gcloud storage <span class="nb">cp </span>notes.txt gs://BUCKET/ <span class="nt">--impersonate-service-account</span><span class="o">=</span>lab-viewer@PROJECT_ID.iam.gserviceaccount.com
+gcloud storage <span class="nb">cp </span>notes.txt gs://BUCKET/ <span class="nt">--impersonate-service-account</span><span class="o">=</span>lab-writer@PROJECT_ID.iam.gserviceaccount.com
+
+<span class="c"># Revoke</span>
+gcloud storage buckets remove-iam-policy-binding gs://BUCKET <span class="se">\</span>
+  <span class="nt">--member</span><span class="o">=</span>serviceAccount:lab-writer@PROJECT_ID.iam.gserviceaccount.com <span class="se">\</span>
+  <span class="nt">--role</span><span class="o">=</span>roles/storage.objectCreator
+
+<span class="c"># After: confirm the binding is gone</span>
+gcloud storage buckets get-iam-policy gs://BUCKET <span class="nt">--format</span><span class="o">=</span>json
+</code></pre></div></div>
+
+<h3 id="expected-output">Expected Output</h3>
+
+<p>This is reference behavior based on the documentation, not a transcript of a specific run:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">get-iam-policy</code> on a new uniform-access bucket returns JSON with <code class="language-plaintext highlighter-rouge">bindings</code> that include <code class="language-plaintext highlighter-rouge">projectViewer:PROJECT_ID</code> under <code class="language-plaintext highlighter-rouge">roles/storage.legacyBucketReader</code> and <code class="language-plaintext highlighter-rouge">roles/storage.legacyObjectReader</code>, and <code class="language-plaintext highlighter-rouge">projectEditor:</code>/<code class="language-plaintext highlighter-rouge">projectOwner:</code> under the legacy owner roles, plus an <code class="language-plaintext highlighter-rouge">etag</code>.</li>
+  <li>The upload impersonating <strong>lab-viewer</strong> fails with a <strong>403</strong> permission error mentioning <code class="language-plaintext highlighter-rouge">storage.objects.create</code>.</li>
+  <li>The upload impersonating <strong>lab-writer</strong> succeeds for a new object name; repeating it to the <strong>same</strong> name fails because overwriting needs <code class="language-plaintext highlighter-rouge">storage.objects.delete</code>.</li>
+  <li>After <code class="language-plaintext highlighter-rouge">remove-iam-policy-binding</code>, the updated policy no longer lists lab-writer; uploads may keep working for a short while until the change propagates.</li>
+</ul>
+
+<h3 id="beforeafter-access-table-reference">Before/After Access Table (Reference)</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Identity</th>
+      <th>Grant</th>
+      <th>Where</th>
+      <th>List objects</th>
+      <th>Read object</th>
+      <th>Write new object</th>
+      <th>Overwrite</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>lab-viewer (before)</td>
+      <td>none</td>
+      <td>—</td>
+      <td>No</td>
+      <td>No</td>
+      <td>No</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>lab-viewer (after)</td>
+      <td><code class="language-plaintext highlighter-rouge">roles/viewer</code></td>
+      <td>Project</td>
+      <td>Yes (convenience value)</td>
+      <td>Yes (convenience value)</td>
+      <td><strong>No</strong></td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>lab-writer (before)</td>
+      <td>none</td>
+      <td>—</td>
+      <td>No</td>
+      <td>No</td>
+      <td>No</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>lab-writer (granted)</td>
+      <td><code class="language-plaintext highlighter-rouge">objectCreator</code></td>
+      <td>Bucket</td>
+      <td>No</td>
+      <td>No</td>
+      <td>Yes</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>lab-writer (revoked)</td>
+      <td>removed</td>
+      <td>Bucket</td>
+      <td>No</td>
+      <td>No</td>
+      <td>No (after propagation)</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>group:data-readers</td>
+      <td><code class="language-plaintext highlighter-rouge">objectViewer</code></td>
+      <td>Bucket</td>
+      <td>Yes</td>
+      <td>Yes</td>
+      <td>No</td>
+      <td>No</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr />
+
+<h2 id="4-common-mistakes-to-watch-for">4. Common Mistakes to Watch For</h2>
+
+<ul>
+  <li><strong>Assuming “Viewer” means “can read my bucket.”</strong> Reading comes from removable convenience bindings, not the role itself. Remove <code class="language-plaintext highlighter-rouge">projectViewer</code> from the bucket policy and project viewers lose object read on that bucket.</li>
+  <li><strong>Assuming “Viewer” might write.</strong> It never grants <code class="language-plaintext highlighter-rouge">storage.objects.create</code>, intrinsically or via convenience values.</li>
+  <li><strong>Using <code class="language-plaintext highlighter-rouge">objectCreator</code> for an app that rewrites the same file.</strong> Overwrite needs delete; use <code class="language-plaintext highlighter-rouge">objectUser</code> (or a narrower custom role) instead.</li>
+  <li><strong>Granting at the project when one bucket was meant.</strong> Project grants reach every bucket in the project.</li>
+  <li><strong>Granting <code class="language-plaintext highlighter-rouge">allUsers</code> to “quickly test”.</strong> That makes objects public to the internet; use a test identity instead.</li>
+  <li><strong>Revoking and testing immediately.</strong> Wait out propagation before concluding the revoke “didn’t work”.</li>
+  <li><strong>Editing with <code class="language-plaintext highlighter-rouge">set-iam-policy</code> from a stale file.</strong> The <code class="language-plaintext highlighter-rouge">etag</code> protects against overwriting a concurrent change; <code class="language-plaintext highlighter-rouge">add-</code>/<code class="language-plaintext highlighter-rouge">remove-iam-policy-binding</code> is safer for single changes.</li>
+</ul>
+
+<h3 id="troubleshooting-scenarios-i-worked-through">Troubleshooting Scenarios I Worked Through</h3>
+
+<ol>
+  <li><strong>An analyst with <code class="language-plaintext highlighter-rouge">roles/viewer</code> on the project gets 403 reading objects in one bucket.</strong> Check that bucket’s policy: the <code class="language-plaintext highlighter-rouge">projectViewer</code> convenience binding was probably removed. Grant <code class="language-plaintext highlighter-rouge">roles/storage.objectViewer</code> on the bucket to the analyst’s group.</li>
+  <li><strong>A pipeline service account can upload new files but fails on nightly re-uploads.</strong> It holds <code class="language-plaintext highlighter-rouge">objectCreator</code>. Switch it to <code class="language-plaintext highlighter-rouge">objectUser</code> on that bucket.</li>
+  <li><strong>A user still has access after I removed their bucket binding.</strong> Look for another path: a project-level grant, group membership, or a basic-role convenience value. Effective access is the union, so removing one path isn’t enough.</li>
+</ol>
+
+<hr />
+
+<h2 id="5-exercise-i-did-today-temporary-identities-grant-and-revoke">5. Exercise I Did Today: Temporary Identities, Grant and Revoke</h2>
+
+<ol>
+  <li>In a temporary lab project, I created a uniform-access bucket and recorded its starting allow policy.</li>
+  <li>I used temporary lab identities: one with a project-level basic Viewer role, one with a bucket-level create-only role, and compared what each could list, read, and write.</li>
+  <li>I granted a read role on the bucket to a group and noted how that differs from naming individual users.</li>
+  <li>I revoked the bucket-level grant, re-checked the policy, and re-tested after propagation.</li>
+  <li>I filled in a before/after access table like the reference one above, and then cleaned up: removed the bindings, deleted the test objects and bucket, and let the temporary lab identities expire with the lab.</li>
+</ol>
+
+<p>No paid resources were left running.</p>
+
+<hr />
+
+<h2 id="6-questions-im-quizzing-myself-on">6. Questions I’m Quizzing Myself On</h2>
+
+<ol>
+  <li><strong>Question (Closed-book check):</strong> <em>Can a project viewer write objects?</em>
+    <ul>
+      <li><strong>My answer:</strong> No. <code class="language-plaintext highlighter-rouge">roles/viewer</code> intrinsically grants only bucket listing and HMAC key read permissions in Cloud Storage. Its convenience value adds legacy <em>reader</em> roles on uniform-access buckets (list + get objects), but never <code class="language-plaintext highlighter-rouge">storage.objects.create</code>. Writing needs something like <code class="language-plaintext highlighter-rouge">objectCreator</code>, <code class="language-plaintext highlighter-rouge">objectUser</code> or <code class="language-plaintext highlighter-rouge">objectAdmin</code>.</li>
+    </ul>
+  </li>
+  <li><strong>Question:</strong> <em>A batch job must add new files to one bucket and must not read or delete anything. Which role, granted where?</em>
+    <ul>
+      <li><strong>My answer:</strong> <code class="language-plaintext highlighter-rouge">roles/storage.objectCreator</code> granted on that bucket (not the project) to the job’s service account. It creates objects but cannot view, delete, or overwrite them.</li>
+    </ul>
+  </li>
+  <li><strong>Question:</strong> <em>Twenty analysts need read access to three buckets, and the team changes often. What’s the cleanest setup?</em>
+    <ul>
+      <li><strong>My answer:</strong> Put them in a Google group and grant <code class="language-plaintext highlighter-rouge">roles/storage.objectViewer</code> to <code class="language-plaintext highlighter-rouge">group:</code> on each of the three buckets. Joiners and leavers then only change group membership, not the policies.</li>
+    </ul>
+  </li>
+  <li><strong>Question:</strong> <em>I revoked a role and the user could still upload a minute later. Bug?</em>
+    <ul>
+      <li><strong>My answer:</strong> Not necessarily. Policy changes typically take about 2 minutes and can take 7 minutes or longer to propagate. If it persists, look for another grant path.</li>
+    </ul>
+  </li>
+</ol>
+
+<hr />
+
+<h2 id="7-references-i-used-accessed-2027-01-02">7. References I Used (Accessed 2027-01-02)</h2>
+
+<ul>
+  <li>Google Cloud Documentation — <a href="https://docs.cloud.google.com/iam/docs/overview">IAM overview</a></li>
+  <li>Google Skills — <a href="https://www.skills.google/focuses/44159?parent=catalog">Manage Access Control with IAM</a></li>
+  <li>Google Cloud Documentation — <a href="https://cloud.google.com/storage/docs/access-control/iam-roles">IAM roles for Cloud Storage</a></li>
+  <li>Google Cloud Documentation — <a href="https://cloud.google.com/iam/docs/roles-overview">Roles and permissions overview</a></li>
+  <li>Google Cloud Documentation — <a href="https://cloud.google.com/iam/docs/access-change-propagation">Access change propagation</a></li>
+  <li>Google Cloud Documentation — <a href="https://cloud.google.com/storage/docs/uniform-bucket-level-access">Uniform bucket-level access</a></li>
+  <li>Google Cloud SDK Reference — <a href="https://cloud.google.com/sdk/gcloud/reference/storage/buckets/add-iam-policy-binding">gcloud storage buckets add-iam-policy-binding</a></li>
+  <li>Google Cloud SDK Reference — <a href="https://cloud.google.com/sdk/gcloud/reference/storage/buckets/remove-iam-policy-binding">gcloud storage buckets remove-iam-policy-binding</a></li>
+</ul>
+
+<h2 id="8-next-objective">8. Next Objective</h2>
+
+<p><strong>2027-01-03 — Identity administration:</strong> Next I’m sketching Cloud Identity onboarding, group removal, and org policy enforcement, and checking five setup cases.</p>
+
+  </div>
+</article>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>
+        <strong>Cloud Certification Journey</strong> · Mohammed Tayeb (Asia/Dhaka) ·
+        <a href="/cloud-certification-journey/about.html">About this journal</a> ·
+        <a href="/cloud-certification-journey/progress.html">My Progress</a>.
+      </p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      document.querySelectorAll("pre > code.language-mermaid").forEach(function (codeEl) {
+        var pre = codeEl.parentElement;
+        var div = document.createElement("div");
+        div.className = "mermaid";
+        div.textContent = codeEl.textContent;
+        pre.replaceWith(div);
+      });
+      if (window.mermaid) {
+        mermaid.initialize({ startOnLoad: true, theme: "neutral" });
+      }
+    });
+  </script>
+</body>
+</html>

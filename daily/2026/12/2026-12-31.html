@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Billing Exposure: Billing Accounts, Budgets, Exports & Quotas · Cloud Certification Journey</title>
+  <meta name="description" content="Public certification learning journal for Terraform Associate (004) and Google Cloud Associate Cloud Engineer.">
+  <link rel="stylesheet" href="/cloud-certification-journey/assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="site-title" href="/cloud-certification-journey/">Cloud Certification Journey</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/cloud-certification-journey/roadmap.html">Roadmap</a>
+        <a href="/cloud-certification-journey/daily/">Daily</a>
+        <a href="/cloud-certification-journey/articles/">Articles</a>
+        <a href="/cloud-certification-journey/weekly/">Weekly</a>
+        <a href="/cloud-certification-journey/progress.html">Progress</a>
+        <a href="/cloud-certification-journey/about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <article class="lesson">
+  <header class="lesson-header">
+    <h1>Billing Exposure: Billing Accounts, Budgets, Exports & Quotas</h1>
+    <div class="meta-bar">
+      <span class="badge badge-date">2026-12-31</span>
+      <span class="badge badge-track">Associate Cloud Engineer</span>
+      <span class="badge badge-done">Done</span>
+    </div>
+  </header>
+
+  <div class="lesson-body">
+    <h2 id="1-what-i-studied-today">1. What I Studied Today</h2>
+
+<p>Today I worked through how money actually flows in Google Cloud: which object pays, what a budget can and cannot do, how billing data gets exported for analysis, and where quotas fit in.</p>
+
+<ul>
+  <li><strong>My track:</strong> Google Cloud Associate Cloud Engineer — <strong>Domain 1 (Setting up a cloud solution environment)</strong></li>
+  <li><strong>Topic:</strong> Billing exposure</li>
+  <li><strong>Subtopics:</strong>
+    <ul>
+      <li>Map the billing account, billing export, and quotas</li>
+      <li>Draft a 50/90/100% budget and a teardown checklist</li>
+    </ul>
+  </li>
+  <li><strong>Question I reviewed without notes:</strong> <strong>Why can spend exceed a budget?</strong></li>
+</ul>
+
+<hr />
+
+<h2 id="2-what-clicked-for-me">2. What Clicked for Me</h2>
+
+<h3 id="who-pays-the-cloud-billing-account">Who Pays: The Cloud Billing Account</h3>
+
+<p>Yesterday’s lesson was about the resource hierarchy (organization → folders → projects). Billing is a <strong>separate link</strong> sitting next to that hierarchy:</p>
+
+<ul>
+  <li>A <strong>Cloud Billing account</strong> holds the payment profile and receives the invoice.</li>
+  <li>Each <strong>project</strong> is linked to <strong>at most one</strong> billing account at a time. A project with no linked billing account (or with billing disabled) can’t use paid services.</li>
+  <li>One billing account can pay for <strong>many projects</strong>, even across different folders or organizations.</li>
+</ul>
+
+<p>So the project is the boundary that <em>attributes</em> cost, and the billing account is the thing that <em>pays</em> for it. Moving a project between folders does not change who pays; relinking it to a different billing account does.</p>
+
+<h3 id="what-a-budget-actually-does">What a Budget Actually Does</h3>
+
+<p>The thing that really clicked today: a standard Cloud Billing budget is <strong>alerts-only</strong>. The documentation is explicit that an alerts-only budget <strong>doesn’t automatically cap usage or spending</strong>. It compares spend against a target amount and sends notifications when threshold rules are crossed.</p>
+
+<p>A budget has:</p>
+
+<ul>
+  <li><strong>Scope:</strong> the whole billing account, or selected organizations/folders/projects, services, or labels.</li>
+  <li><strong>Amount:</strong> a specified amount, or the last period’s spend (only for recurring calendar periods).</li>
+  <li><strong>Time range:</strong> monthly, quarterly, yearly, or a custom range.</li>
+  <li><strong>Threshold rules:</strong> a percentage of the amount, each triggered on <strong>actual</strong> or <strong>forecasted</strong> spend. When you create a budget in the console, the defaults are <strong>50%, 90%, and 100% of actual spend</strong>, which happen to match the plan I drafted today.</li>
+  <li><strong>Credits/savings treatment:</strong> whether discounts and credits are subtracted before comparing against the target. If credits are included, a free-trial project may look like it spends nothing even while real usage is building up.</li>
+  <li><strong>Recipients:</strong> billing admins/users by default, project owners for single-project budgets, Cloud Monitoring notification channels, and/or a <strong>Pub/Sub topic</strong> for programmatic reactions.</li>
+</ul>
+
+<p>Some services now also support <strong>spend cap budgets</strong> on a project, which pause the selected services once usage costs exceed the target until the cap is lifted. That is a separate budget type. A normal alerts-only budget never stops anything by itself.</p>
+
+<h3 id="why-spend-can-exceed-a-budget">Why Spend Can Exceed a Budget</h3>
+
+<p>This was today’s closed-book question, and I now have four separate reasons:</p>
+
+<ol>
+  <li><strong>Alerts are not caps.</strong> An alerts-only budget only notifies. Resources keep running until a human or an automation reacts.</li>
+  <li><strong>Usage reporting has a delay.</strong> Cost data reaches the budget after the usage happens, so the docs recommend setting the budget amount <em>below</em> the funds you can actually afford.</li>
+  <li><strong>Reaction time.</strong> Even after an email arrives, somebody has to read it and act. Overnight or on a weekend, a runaway resource keeps billing.</li>
+  <li><strong>Scope and credits mismatch.</strong> A budget scoped to one project or service will not see spend from another project on the same billing account, and including credits can hide gross usage.</li>
+</ol>
+
+<pre><code class="language-mermaid">flowchart LR
+    U["Resource usage&lt;br/&gt;(VMs, storage, APIs)"] --&gt; D["Cost data&lt;br/&gt;(reported with delay)"]
+    D --&gt; B["Budget evaluation&lt;br/&gt;actual vs forecasted"]
+    B --&gt;|"50% / 90% / 100%"| E["Email to billing admins"]
+    B --&gt; P["Pub/Sub topic"]
+    P --&gt; F["Automation&lt;br/&gt;(e.g. stop resources or&lt;br/&gt;disable billing on a project)"]
+    E --&gt; H["Human action&lt;br/&gt;(teardown checklist)"]
+    U -. "keeps running and billing&lt;br/&gt;until someone or something acts" .-&gt; U
+</code></pre>
+
+<h3 id="billing-export-vs-quotas">Billing Export vs. Quotas</h3>
+
+<ul>
+  <li><strong>Cloud Billing export to BigQuery</strong> copies cost data into a dataset for analysis: <em>Standard usage cost</em> (services, SKUs, projects, labels, credits), <em>Detailed usage cost</em> (adds resource-level detail), and <em>Pricing data</em>. Enabling it early matters: the docs explain that, depending on the dataset location, data may only be available from the day the export was enabled, so turning it on after a surprise bill is too late for that history.</li>
+  <li><strong>Quotas</strong> limit <em>how much</em> or <em>how fast</em> a project can consume: <strong>allocation quotas</strong> (e.g. number of VMs), <strong>rate quotas</strong> (requests per time period), and <strong>concurrent quotas</strong> (long-running operations in flight). Quotas are a capacity and safety guardrail, not a billing control, but keeping them low in a sandbox does limit how much damage a mistake can do.</li>
+</ul>
+
+<hr />
+
+<h2 id="3-commands-i-went-through-today">3. Commands I Went Through Today</h2>
+
+<p>These come from the official <code class="language-plaintext highlighter-rouge">gcloud billing</code> reference. All IDs below are <strong>synthetic placeholders</strong>, not real accounts.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># List billing accounts the current identity can see</span>
+gcloud billing accounts list
+
+<span class="c"># See which billing account (if any) a project is linked to</span>
+gcloud billing projects describe sandbox-demo-000000
+
+<span class="c"># Create a monthly budget of 10 USD for one project, with 50/90/100% actual-spend</span>
+<span class="c"># alerts plus a 100% forecasted-spend alert</span>
+gcloud billing budgets create <span class="se">\</span>
+  <span class="nt">--billing-account</span><span class="o">=</span>000000-AAAAAA-BBBBBB <span class="se">\</span>
+  <span class="nt">--display-name</span><span class="o">=</span><span class="s2">"cert-sandbox-monthly"</span> <span class="se">\</span>
+  <span class="nt">--budget-amount</span><span class="o">=</span>10USD <span class="se">\</span>
+  <span class="nt">--calendar-period</span><span class="o">=</span>month <span class="se">\</span>
+  <span class="nt">--filter-projects</span><span class="o">=</span>projects/sandbox-demo-000000 <span class="se">\</span>
+  <span class="nt">--threshold-rule</span><span class="o">=</span><span class="nv">percent</span><span class="o">=</span>0.50 <span class="se">\</span>
+  <span class="nt">--threshold-rule</span><span class="o">=</span><span class="nv">percent</span><span class="o">=</span>0.90 <span class="se">\</span>
+  <span class="nt">--threshold-rule</span><span class="o">=</span><span class="nv">percent</span><span class="o">=</span>1.00 <span class="se">\</span>
+  <span class="nt">--threshold-rule</span><span class="o">=</span><span class="nv">percent</span><span class="o">=</span>1.00,basis<span class="o">=</span>forecasted-spend
+
+<span class="c"># Review budgets on the billing account</span>
+gcloud billing budgets list <span class="nt">--billing-account</span><span class="o">=</span>000000-AAAAAA-BBBBBB
+</code></pre></div></div>
+
+<p>Note that <code class="language-plaintext highlighter-rouge">--threshold-rule</code> percentages are written as fractions (<code class="language-plaintext highlighter-rouge">0.50</code> = 50%), and <code class="language-plaintext highlighter-rouge">basis</code> defaults to current (actual) spend unless set to <code class="language-plaintext highlighter-rouge">forecasted-spend</code>.</p>
+
+<h3 id="expected-output">Expected Output</h3>
+
+<p>As a reference (field names from the <code class="language-plaintext highlighter-rouge">ProjectBillingInfo</code> resource, placeholder values), <code class="language-plaintext highlighter-rouge">gcloud billing projects describe</code> should return something shaped like:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>billingAccountName: billingAccounts/000000-AAAAAA-BBBBBB
+billingEnabled: true
+name: projects/sandbox-demo-000000/billingInfo
+projectId: sandbox-demo-000000
+</code></pre></div></div>
+
+<p>If <code class="language-plaintext highlighter-rouge">billingEnabled</code> is <code class="language-plaintext highlighter-rouge">false</code> and <code class="language-plaintext highlighter-rouge">billingAccountName</code> is empty, the project is not linked to a billing account and paid APIs will refuse to work in it.</p>
+
+<hr />
+
+<h2 id="4-common-mistakes-to-watch-for">4. Common Mistakes to Watch For</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Mistake</th>
+      <th>What Goes Wrong</th>
+      <th>What I should do</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Treating a budget as a spending limit</strong></td>
+      <td>The 100% alert fires, nobody reacts, and the bill keeps growing.</td>
+      <td>Treat alerts as a trigger for a teardown checklist, or wire a Pub/Sub automation, or use a spend cap budget where the service supports it.</td>
+    </tr>
+    <tr>
+      <td><strong>Budget amount equal to what I can afford</strong></td>
+      <td>Reporting delay means real spend is already higher by the time the alert lands.</td>
+      <td>Set the target below the real limit and add a <strong>forecasted</strong> threshold for early warning.</td>
+    </tr>
+    <tr>
+      <td><strong>Wrong budget scope</strong></td>
+      <td>A project-scoped budget stays quiet while another project on the same billing account burns money.</td>
+      <td>Keep one billing-account-wide budget as a safety net in addition to per-project budgets.</td>
+    </tr>
+    <tr>
+      <td><strong>Including credits without thinking</strong></td>
+      <td>Credits absorb the cost, so the budget looks flat until the credits run out.</td>
+      <td>Decide on purpose; for exposure tracking, look at spend before credits too.</td>
+    </tr>
+    <tr>
+      <td><strong>Enabling billing export after the problem</strong></td>
+      <td>The history I need for investigation may not exist.</td>
+      <td>Enable BigQuery billing export on day one of any real billing account.</td>
+    </tr>
+    <tr>
+      <td><strong>Confusing quotas with budgets</strong></td>
+      <td>A quota limits capacity or rate, not money.</td>
+      <td>Use quotas as a blast-radius guardrail and budgets for cost visibility.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="troubleshooting-scenarios-i-worked-through">Troubleshooting Scenarios I Worked Through</h3>
+
+<ul>
+  <li><strong>“I got no alert email at all.”</strong> Check that the budget has threshold rules (removing them disables emails), that I’m a billing admin/user on that billing account (or that default IAM recipients weren’t disabled), and that the budget scope actually covers the project that spent money.</li>
+  <li><strong>“Budget says 0 but the resources are clearly running.”</strong> Likely credits being subtracted, or cost data that hasn’t arrived yet. Check again later and compare against the billing reports without savings applied.</li>
+  <li><strong>“I want spend to stop automatically.”</strong> An alerts-only budget won’t do it. Options in the docs: Pub/Sub notifications driving a function that stops resources, or disabling billing on the project. The docs warn that disabling billing shuts down <strong>all</strong> services in that project and resources may be irretrievably deleted, so that only makes sense for disposable sandboxes.</li>
+</ul>
+
+<hr />
+
+<h2 id="5-exercise-i-did-today-billing-map-budget-draft--teardown-checklist">5. Exercise I Did Today: Billing Map, Budget Draft &amp; Teardown Checklist</h2>
+
+<ol>
+  <li>I drew the billing map for a learning sandbox: one billing account → one disposable sandbox project, with the budget, BigQuery billing export, and project quotas each placed next to the object they attach to.</li>
+  <li>I drafted a small monthly budget for the sandbox with 50%, 90%, and 100% actual-spend thresholds plus a forecasted 100% rule, and decided who receives the alerts.</li>
+  <li>I wrote a cost sheet listing each service I plan to touch in upcoming labs, whether it has a free tier, and what to delete afterwards.</li>
+  <li><strong>Teardown checklist I drafted:</strong> delete compute instances and disks, delete buckets and their objects, remove static external IPs, check for leftover load balancers and snapshots, confirm the billing report shows nothing new, and finally shut down the sandbox project when the track is finished.</li>
+</ol>
+
+<p>No paid resources were created for this exercise.</p>
+
+<hr />
+
+<h2 id="6-questions-im-quizzing-myself-on">6. Questions I’m Quizzing Myself On</h2>
+
+<ol>
+  <li><strong>Question (Closed-book check):</strong> <em>Why can spend exceed a Cloud Billing budget?</em>
+    <ul>
+      <li><strong>My answer:</strong> Because a standard budget is alerts-only and never caps usage, cost data reaches the budget with a delay, alerts need a human or automation to act, and the budget’s scope or credit treatment may not cover all the spend that is actually happening.</li>
+    </ul>
+  </li>
+  <li><strong>Question:</strong> <em>A team wants Compute Engine in a sandbox project to stop automatically once spend reaches the budget. What do they need beyond a normal budget?</em>
+    <ul>
+      <li><strong>My answer:</strong> A Pub/Sub notification on the budget plus automation (for example a function that stops instances or disables billing on the project), or a spend cap budget if the service supports it. A plain email alert won’t stop anything.</li>
+    </ul>
+  </li>
+  <li><strong>Question:</strong> <em>What’s the difference between an allocation quota and a budget?</em>
+    <ul>
+      <li><strong>My answer:</strong> An allocation quota limits how much of a resource a project can hold (e.g. VM count) regardless of cost; a budget tracks money spent against a target and sends alerts.</li>
+    </ul>
+  </li>
+</ol>
+
+<hr />
+
+<h2 id="7-references-i-used-accessed-2026-12-31">7. References I Used (Accessed 2026-12-31)</h2>
+
+<ul>
+  <li>Google Cloud Documentation — <a href="https://docs.cloud.google.com/billing/docs/how-to/budgets">Create, edit, or delete budgets and budget alerts</a></li>
+  <li>Google Cloud SDK Reference — <a href="https://cloud.google.com/sdk/gcloud/reference/billing/budgets/create">gcloud billing budgets create</a></li>
+  <li>Google Cloud SDK Reference — <a href="https://cloud.google.com/sdk/gcloud/reference/billing/projects/describe">gcloud billing projects describe</a></li>
+  <li>Google Cloud Documentation — <a href="https://cloud.google.com/billing/docs/how-to/export-data-bigquery">Export Cloud Billing data to BigQuery</a></li>
+  <li>Google Cloud Documentation — <a href="https://cloud.google.com/billing/docs/how-to/disable-billing-with-notifications">Disable billing usage with notifications</a></li>
+  <li>Google Cloud Documentation — <a href="https://cloud.google.com/docs/quotas/overview">Quotas overview</a></li>
+</ul>
+
+<h2 id="8-next-objective">8. Next Objective</h2>
+
+<p><strong>2027-01-01 — ACE preparation course:</strong> Next I’m starting the structured ACE preparation course to cover the exam domains end to end, after looking back over my first three days (baseline, project boundaries, billing exposure).</p>
+
+  </div>
+</article>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>
+        <strong>Cloud Certification Journey</strong> · Mohammed Tayeb (Asia/Dhaka) ·
+        <a href="/cloud-certification-journey/about.html">About this journal</a> ·
+        <a href="/cloud-certification-journey/progress.html">My Progress</a>.
+      </p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      document.querySelectorAll("pre > code.language-mermaid").forEach(function (codeEl) {
+        var pre = codeEl.parentElement;
+        var div = document.createElement("div");
+        div.className = "mermaid";
+        div.textContent = codeEl.textContent;
+        pre.replaceWith(div);
+      });
+      if (window.mermaid) {
+        mermaid.initialize({ startOnLoad: true, theme: "neutral" });
+      }
+    });
+  </script>
+</body>
+</html>

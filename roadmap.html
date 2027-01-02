@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Roadmap · Cloud Certification Journey</title>
+  <meta name="description" content="Public certification learning journal for Terraform Associate (004) and Google Cloud Associate Cloud Engineer.">
+  <link rel="stylesheet" href="/cloud-certification-journey/assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="site-title" href="/cloud-certification-journey/">Cloud Certification Journey</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/cloud-certification-journey/roadmap.html">Roadmap</a>
+        <a href="/cloud-certification-journey/daily/">Daily</a>
+        <a href="/cloud-certification-journey/articles/">Articles</a>
+        <a href="/cloud-certification-journey/weekly/">Weekly</a>
+        <a href="/cloud-certification-journey/progress.html">Progress</a>
+        <a href="/cloud-certification-journey/about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <h1 id="my-93-day-certification-roadmap">My 93-Day Certification Roadmap</h1>
+
+<p><strong>My study window:</strong> 29 December 2026 – 31 March 2027 (<code class="language-plaintext highlighter-rouge">Asia/Dhaka</code>, 93 consecutive calendar days)<br />
+<strong>My planned pace:</strong> Up to 10 hours a week, reduced to 6 hours during university assessment weeks. If I miss a day, I won’t double the next day’s workload.</p>
+
+<h2 id="my-certification-plan">My Certification Plan</h2>
+
+<ol>
+  <li><strong>Primary Target — HashiCorp Certified: Terraform Associate (004)</strong>
+    <ul>
+      <li><strong>Target exam date:</strong> March 26, 2027 (alternate: March 28, cutoff: March 31)</li>
+      <li><strong>Why it’s my priority:</strong> With local providers, I can repeat state and import exercises while keeping costs low.</li>
+    </ul>
+  </li>
+  <li><strong>Conditional Target — Google Cloud Associate Cloud Engineer (ACE)</strong>
+    <ul>
+      <li><strong>Conditional exam date:</strong> February 18, 2027 (alternate: February 20, cutoff: February 23)</li>
+      <li><strong>My condition:</strong> I’ll prepare for ACE first (Weeks 1–8), but <strong>I’ll take the exam only if I meet my practical sandbox and exam-readiness requirements</strong>. If I don’t meet them, I’ll defer ACE and use the remaining time for Terraform Associate (004).</li>
+    </ul>
+  </li>
+</ol>
+
+<h2 id="what-i-need-to-achieve-before-each-exam">What I Need to Achieve Before Each Exam</h2>
+
+<p>These are the goals I’ve set for myself; meeting them doesn’t guarantee a passing exam result.</p>
+
+<ul>
+  <li><strong>Both exams:</strong> I need to complete two fresh, disjoint timed practice sets each <strong>≥ 80%</strong>, every exam domain <strong>≥ 70% pooled</strong>, all errors explained from primary documentation, and zero unresolved security mistakes.</li>
+  <li><strong>ACE practical gate:</strong> I need an actual private sandbox deployment, verified authorized and denied requests, log-based diagnosis, rollback, and clean teardown without hints, plus clear justification of VM, GKE, networking, and storage alternatives. A paper simulation cannot clear a live gate.</li>
+  <li><strong>Terraform practical gate:</strong> I need a clean local build, idempotent no-change <code class="language-plaintext highlighter-rouge">terraform plan</code>, safe drift and <code class="language-plaintext highlighter-rouge">import</code> explanation, module change, and verified <code class="language-plaintext highlighter-rouge">terraform destroy</code>.</li>
+</ul>
+
+<h2 id="my-weekly-goals-14-blocks">My Weekly Goals (14 Blocks)</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Week</th>
+      <th>Starts (Tue)</th>
+      <th>Primary Track</th>
+      <th>What I Aim to Finish</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>2026-12-29</td>
+      <td>ACE (G1, G4)</td>
+      <td>11-part self-diagnostic completed privately, one access comparison, foundational setup checks</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>2027-01-05</td>
+      <td>ACE (G2, G3)</td>
+      <td>Two subnet CIDR ranges, one compute comparison, one broken deployment diagnosed</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>2027-01-12</td>
+      <td>ACE (G2, G4)</td>
+      <td>Five storage decisions, two passing API tests, caller/runtime identity matrix</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>2027-01-19</td>
+      <td>ACE (G1–G4)</td>
+      <td>Denied and authorized calls, two log filters, rollback test, zero orphan inventory</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>2027-01-26</td>
+      <td>ACE (G2–G4)</td>
+      <td>Restore drill, failing CI test, 30-case midpoint review ≥ 70% (or defer booking)</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>2027-02-02</td>
+      <td>ACE (G1–G4)</td>
+      <td>Full first timed mock, exam guide inventory, one documented correction per miss</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>2027-02-09</td>
+      <td>ACE (G1–G4)</td>
+      <td>Unaided recovery drill, second timed mock, recorded Go/Defer decision (Feb 12)</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>2027-02-16</td>
+      <td>ACE (Exam/Close)</td>
+      <td>Conditional sitting (Feb 18) or explicit deferral, cleanup, retrospective</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>2027-02-23</td>
+      <td>Terraform (T1–T4)</td>
+      <td>Full local lifecycle (<code class="language-plaintext highlighter-rouge">init</code>/<code class="language-plaintext highlighter-rouge">plan</code>/<code class="language-plaintext highlighter-rouge">apply</code>/<code class="language-plaintext highlighter-rouge">destroy</code>) and clean repeat plan</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>2027-03-02</td>
+      <td>Terraform (T5–T7)</td>
+      <td>Reusable module, imported object, drift comparison, safe <code class="language-plaintext highlighter-rouge">moved</code>/rename</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>2027-03-09</td>
+      <td>Terraform (T8, All)</td>
+      <td>HCP Terraform workflow, validated cloud draft, clean reproduction, first timed mock</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td>2027-03-16</td>
+      <td>Terraform (All)</td>
+      <td>Second timed mock, zero unexpected resource replacement, recorded Go/Defer decision (Mar 20)</td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td>2027-03-23</td>
+      <td>Terraform (Exam)</td>
+      <td>Primary sitting (Mar 26) or deferral, plus full evidence audit</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td>2027-03-30</td>
+      <td>Closeout</td>
+      <td>Reconciled pending work and final partial-week closeout by March 31</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="my-planned-practice-project">My Planned Practice Project</h2>
+
+<p>I plan to build one demo application (<em>BebshaX order summary</em>, using synthetic data) to connect both tracks:</p>
+
+<ol>
+  <li><strong>Jan 12–18 (G2/G4):</strong> Local FastAPI service, deterministic fixtures, unit tests, non-root container build.</li>
+  <li><strong>Jan 19–25 (G1–G4):</strong> Disposable private deployment, IAM least-privilege verification, structured logging, rollback, and teardown.</li>
+  <li><strong>Jan 26–Feb 15 (G2–G4):</strong> Local CI check workflow, failure/recovery drills, and operational telemetry.</li>
+  <li><strong>Feb 23–Mar 22 (T1–T8):</strong> Modular Terraform configurations (local + validated cloud draft), state operations, drift/import drills, and HCP Terraform governance concepts.</li>
+</ol>
+
+<h2 id="my-journal-schedule">My Journal Schedule</h2>
+
+<ul>
+  <li><strong>Daily (07:00 Asia/Dhaka):</strong> A daily note on that day’s topic, or a short marker on rest days.</li>
+  <li><strong>Every 3rd calendar day (starting Dec 31, 2026 — 31 articles total):</strong> An article connecting three days of topics around one question.</li>
+  <li><strong>Every Sunday (starting Jan 3, 2027 — 13 reports + Mar 31 closeout):</strong> My weekly review of study topics and completed labs.</li>
+</ul>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>
+        <strong>Cloud Certification Journey</strong> · Mohammed Tayeb (Asia/Dhaka) ·
+        <a href="/cloud-certification-journey/about.html">About this journal</a> ·
+        <a href="/cloud-certification-journey/progress.html">My Progress</a>.
+      </p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      document.querySelectorAll("pre > code.language-mermaid").forEach(function (codeEl) {
+        var pre = codeEl.parentElement;
+        var div = document.createElement("div");
+        div.className = "mermaid";
+        div.textContent = codeEl.textContent;
+        pre.replaceWith(div);
+      });
+      if (window.mermaid) {
+        mermaid.initialize({ startOnLoad: true, theme: "neutral" });
+      }
+    });
+  </script>
+</body>
+</html>

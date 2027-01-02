@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Baseline Under Time Pressure: Self-Diagnostic Methodology & Two-Track Exam Overview · Cloud Certification Journey</title>
+  <meta name="description" content="Public certification learning journal for Terraform Associate (004) and Google Cloud Associate Cloud Engineer.">
+  <link rel="stylesheet" href="/cloud-certification-journey/assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="site-title" href="/cloud-certification-journey/">Cloud Certification Journey</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/cloud-certification-journey/roadmap.html">Roadmap</a>
+        <a href="/cloud-certification-journey/daily/">Daily</a>
+        <a href="/cloud-certification-journey/articles/">Articles</a>
+        <a href="/cloud-certification-journey/weekly/">Weekly</a>
+        <a href="/cloud-certification-journey/progress.html">Progress</a>
+        <a href="/cloud-certification-journey/about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <article class="lesson">
+  <header class="lesson-header">
+    <h1>Baseline Under Time Pressure: Self-Diagnostic Methodology & Two-Track Exam Overview</h1>
+    <div class="meta-bar">
+      <span class="badge badge-date">2026-12-29</span>
+      <span class="badge badge-track">Associate Cloud Engineer</span>
+      <span class="badge badge-done">Done</span>
+    </div>
+  </header>
+
+  <div class="lesson-body">
+    <h2 id="1-what-i-studied-today">1. What I Studied Today</h2>
+
+<p>Today I worked through how to establish a starting point for my cloud certification preparation. I went over a closed-book self-diagnostic and mapped the topics covered by both exams.</p>
+
+<ul>
+  <li><strong>My tracks:</strong> Google Cloud Associate Cloud Engineer (G1, G2, G3, G4) and HashiCorp Terraform Associate (004)</li>
+  <li><strong>Topic:</strong> Baseline under time pressure</li>
+  <li><strong>My objective:</strong> Complete an 11-area self-diagnostic without notes or outside help, map out both exams, and consider: <strong>Which claims have reproducible proof?</strong></li>
+</ul>
+
+<hr />
+
+<h2 id="2-what-clicked-for-me-reproducible-proof">2. What Clicked for Me: Reproducible Proof</h2>
+
+<p>What clicked for me today is that feeling familiar with Linux, Docker, or the cloud doesn’t necessarily mean I can solve a problem under time pressure. The rubric I used separates three distinct levels of capability:</p>
+
+<ol>
+  <li><strong>Unverified recall (0 points):</strong> Missing, unsafe, or guessed answer.</li>
+  <li><strong>Conceptual explanation (1 point):</strong> Accurate closed-book explanation of the mechanism (e.g., naming the exact Linux command, network layer, IAM scope, or Terraform diff behavior).</li>
+  <li><strong>Reproducible demonstration (2 points):</strong> A working local or sandbox execution — or an exact architecture diagram paired with a deliberate failure test — where another engineer could repeat the steps and observe the same result.</li>
+</ol>
+
+<h3 id="my-decision-points">My Decision Points</h3>
+
+<pre><code class="language-mermaid">flowchart TD
+    A[Day 1: Closed-Book 11-Area Self-Diagnostic] --&gt; B{Identify Gaps Privately}
+    B --&gt; C[Weeks 1–7: ACE Preparation G1–G4]
+    C --&gt; D{Feb 12 Gate: Live Sandbox + 2 Mocks &gt;= 80%?}
+    D -- Yes --&gt; E[Feb 18: Conditional ACE Attempt]
+    D -- No --&gt; F[Defer ACE / Shift Hours Early]
+    E --&gt; G[Weeks 9–12: Terraform Associate 004 T1–T8]
+    F --&gt; G
+    G --&gt; H{Mar 20 Gate: Local Lifecycle + Drift/Import + 2 Mocks &gt;= 80%?}
+    H -- Yes --&gt; I[Mar 26: Primary Terraform Associate 004 Attempt]
+    H -- No --&gt; J[Defer &amp; Remediate Gaps]
+</code></pre>
+
+<h3 id="exam-topics-i-reviewed">Exam Topics I Reviewed</h3>
+
+<h4 id="google-cloud-associate-cloud-engineer-ace">Google Cloud Associate Cloud Engineer (ACE)</h4>
+<p>| Domain | Focus Area | Approx. Weight |
+|—|—|—:|
+| <strong>G1</strong> | Setting up a cloud solution environment (projects, hierarchy, billing, <code class="language-plaintext highlighter-rouge">gcloud</code>) | ~20% |
+| <strong>G2</strong> | Planning and implementing a cloud solution (Compute Engine, GKE, Cloud Run, storage, VPC) | ~30% |
+| <strong>G3</strong> | Ensuring the successful operation of a cloud solution (logging, monitoring, rollbacks, backups) | ~30% |
+| <strong>G4</strong> | Configuring access and security (IAM roles, service accounts, least privilege) | ~20% |</p>
+
+<h4 id="hashicorp-certified-terraform-associate-004">HashiCorp Certified: Terraform Associate (004)</h4>
+<p>Tested on <strong>Terraform 1.12</strong>, covering eight core objective areas (<strong>T1–T8</strong>):</p>
+<ul>
+  <li><strong>T1–T3:</strong> Infrastructure as Code concepts, Terraform’s purpose, and Terraform basics.</li>
+  <li><strong>T4:</strong> Terraform outside the core workflow — including <strong>004 exam additions</strong>:
+    <ul>
+      <li><code class="language-plaintext highlighter-rouge">4f</code>: <code class="language-plaintext highlighter-rouge">depends_on</code> and <code class="language-plaintext highlighter-rouge">create_before_destroy</code> lifecycle rules</li>
+      <li><code class="language-plaintext highlighter-rouge">4g</code>: Validating configuration with custom conditions (<code class="language-plaintext highlighter-rouge">precondition</code>, <code class="language-plaintext highlighter-rouge">postcondition</code>, <code class="language-plaintext highlighter-rouge">check</code>)</li>
+      <li><code class="language-plaintext highlighter-rouge">4h</code>: Ephemeral values and write-only arguments</li>
+    </ul>
+  </li>
+  <li><strong>T5–T7:</strong> Modules, core workflow (<code class="language-plaintext highlighter-rouge">init</code>, <code class="language-plaintext highlighter-rouge">plan</code>, <code class="language-plaintext highlighter-rouge">apply</code>, <code class="language-plaintext highlighter-rouge">destroy</code>), and state management (locking, backends, drift, <code class="language-plaintext highlighter-rouge">import</code>, <code class="language-plaintext highlighter-rouge">moved</code>).</li>
+  <li><strong>T8:</strong> HCP Terraform capabilities — including <strong>004 exam addition</strong> <code class="language-plaintext highlighter-rouge">8c</code>: organizing and using HCP Terraform workspaces and projects.</li>
+</ul>
+
+<hr />
+
+<h2 id="3-local-diagnostic-commands-i-went-through">3. Local Diagnostic Commands I Went Through</h2>
+
+<p>I reviewed these commands as a way to check several of the 11 diagnostic areas locally on Linux or WSL without using paid cloud resources:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># 1. Linux: Inspect which process listens on TCP port 8080 and check file permissions</span>
+ss <span class="nt">-ltnp</span> <span class="s1">'( sport = :8080 )'</span>
+<span class="nb">stat</span> <span class="nt">-c</span> <span class="s1">'%a %U:%G %n'</span> ./app.py
+
+<span class="c"># 2. Networking: Trace an HTTPS request through DNS, TCP, TLS, and HTTP layers</span>
+curl <span class="nt">-v</span> <span class="nt">--max-time</span> 10 https://example.com 2&gt;&amp;1 | <span class="nb">head</span> <span class="nt">-n</span> 30
+
+<span class="c"># 3. Deployment: Confirm whether a local server binds only to 127.0.0.1 vs 0.0.0.0</span>
+<span class="c">#    A container bound to 127.0.0.1:8080 refuses external/proxy health checks.</span>
+ss <span class="nt">-ltn</span> <span class="s1">'( sport = :8080 )'</span>
+
+<span class="c"># 4. Terraform: Inspect a planned change without modifying infrastructure</span>
+terraform version
+terraform plan <span class="nt">-no-color</span>
+</code></pre></div></div>
+
+<h3 id="expected-output">Expected Output</h3>
+
+<p>The output should show the listening address in the Local Address:Port column. These illustrative examples show the difference between a localhost-only binding and a binding on all interfaces:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code># Example: ss -ltnp '( sport = :8080 )' showing localhost-only binding (broken for container ingress)
+State   Recv-Q  Send-Q  Local Address:Port   Peer Address:Port  Process
+LISTEN  0       128     127.0.0.1:8080       0.0.0.0:*          users:(("uvicorn",pid=412,fd=6))
+
+# Example: Fixed binding on all interfaces (0.0.0.0:8080)
+State   Recv-Q  Send-Q  Local Address:Port   Peer Address:Port  Process
+LISTEN  0       128     0.0.0.0:8080         0.0.0.0:*          users:(("uvicorn",pid=519,fd=6))
+</code></pre></div></div>
+
+<hr />
+
+<h2 id="4-common-mistakes-to-watch-for">4. Common Mistakes to Watch For</h2>
+
+<p>I also reviewed the troubleshooting scenarios below and noted how to approach each one.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Scenario</th>
+      <th>Common Mistake</th>
+      <th>What I Should Check or Do</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Private Cloud Run API access</strong></td>
+      <td>Granting <code class="language-plaintext highlighter-rouge">roles/editor</code> at the project level to make a call work quickly.</td>
+      <td>Bind <code class="language-plaintext highlighter-rouge">roles/run.invoker</code> strictly at the specific Cloud Run <strong>service</strong> scope to a dedicated caller service account.</td>
+    </tr>
+    <tr>
+      <td><strong>Leaked test credentials</strong></td>
+      <td>Deleting the key from Git history and assuming the incident is closed.</td>
+      <td>Immediately <strong>revoke/disable</strong> the credential at the provider, rotate/replace it, audit access logs for misuse, and add secret scanning to prevent recurrence.</td>
+    </tr>
+    <tr>
+      <td><strong>Container unreachable in cloud</strong></td>
+      <td>Blaming firewall rules when the app listens on <code class="language-plaintext highlighter-rouge">127.0.0.1:8080</code>.</td>
+      <td>Bind to <code class="language-plaintext highlighter-rouge">0.0.0.0</code> on the runtime <code class="language-plaintext highlighter-rouge">PORT</code> environment variable so the platform proxy can route traffic to the container.</td>
+    </tr>
+    <tr>
+      <td><strong>Terraform plan on image change</strong></td>
+      <td>Assuming every attribute edit destroys and recreates the resource.</td>
+      <td>Inspect the provider diff: <code class="language-plaintext highlighter-rouge">~</code> indicates an in-place update, whereas <code class="language-plaintext highlighter-rouge">-/+</code> (or <code class="language-plaintext highlighter-rouge">+/-</code> with <code class="language-plaintext highlighter-rouge">create_before_destroy</code>) indicates replacement.</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr />
+
+<h2 id="5-exercise-i-did-today-closed-book-self-diagnostic">5. Exercise I Did Today: Closed-Book Self-Diagnostic</h2>
+
+<ol>
+  <li>I worked through the 11-area diagnostic: Cloud, Linux, Networking, IAM, Security, Terraform, IaC, Deployment, Monitoring, Google services, and HashiCorp. I answered without notes or outside help.</li>
+  <li>I reviewed my answers privately using the rubric above and noted the topics I need to revisit.</li>
+  <li>I distinguished hands-on work from simulated exercises, since a simulation doesn’t demonstrate hands-on ability.</li>
+  <li><strong>Cleanup:</strong> I didn’t need any cloud resources for this exercise. Any local test server used for these checks should be stopped afterward.</li>
+  <li>I’m keeping my diagnostic scores and administrative details private.</li>
+</ol>
+
+<hr />
+
+<h2 id="6-questions-im-quizzing-myself-on">6. Questions I’m Quizzing Myself On</h2>
+
+<ol>
+  <li><strong>Question:</strong> <em>Why does reading study notes or going through a tutorial checklist fail to prove operational readiness?</em>
+    <ul>
+      <li><strong>My answer:</strong> Neither demonstrates unaided recall, error diagnosis, or reproducible execution under constraints. Reproducible proof requires an artifact (commands, config, observed output, and failure/recovery verification) tied to a specific environment and date.</li>
+    </ul>
+  </li>
+  <li><strong>Question:</strong> <em>In a failed HTTPS request from a client to a cloud API, in what order should you isolate the failing layer?</em>
+    <ul>
+      <li><strong>My answer:</strong> <strong>DNS resolution → IP routing/firewall → TCP handshake → TLS negotiation (SNI/certificate/trust) → HTTP status/application response.</strong> Checking layers in order prevents misattributing a DNS or TLS error to IAM or application code.</li>
+    </ul>
+  </li>
+</ol>
+
+<hr />
+
+<h2 id="7-references-i-used-accessed-2026-12-29">7. References I Used (Accessed 2026-12-29)</h2>
+
+<ul>
+  <li>Google Cloud — <a href="https://services.google.com/fh/files/misc/associate_cloud_engineer_exam_guide_english.pdf">Associate Cloud Engineer Exam Guide (PDF)</a></li>
+  <li>HashiCorp Developer — <a href="https://developer.hashicorp.com/terraform/tutorials/certification-004/associate-review-004">Exam Content List: Terraform Associate (004)</a></li>
+</ul>
+
+<h2 id="8-next-objective">8. Next Objective</h2>
+
+<p><strong>2026-12-30 — Project boundaries (G1):</strong> Next, I’ll map Google Cloud’s organization, folder, and project hierarchy, study IAM inheritance boundaries, and learn about isolated <code class="language-plaintext highlighter-rouge">gcloud</code> CLI configurations.</p>
+
+  </div>
+</article>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>
+        <strong>Cloud Certification Journey</strong> · Mohammed Tayeb (Asia/Dhaka) ·
+        <a href="/cloud-certification-journey/about.html">About this journal</a> ·
+        <a href="/cloud-certification-journey/progress.html">My Progress</a>.
+      </p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      document.querySelectorAll("pre > code.language-mermaid").forEach(function (codeEl) {
+        var pre = codeEl.parentElement;
+        var div = document.createElement("div");
+        div.className = "mermaid";
+        div.textContent = codeEl.textContent;
+        pre.replaceWith(div);
+      });
+      if (window.mermaid) {
+        mermaid.initialize({ startOnLoad: true, theme: "neutral" });
+      }
+    });
+  </script>
+</body>
+</html>
